@@ -1,13 +1,35 @@
 # Frosted Jelly component catalog
 
-Names in the first column are **design-system names** for future reuse. They are not claims that Arc Music already exposes composables with those exact names. The final column maps each recipe to the existing demo implementation.
+Names in the first column are **design-system names** for future reuse. They are not claims that Arc Music already exposes composables with those exact names. The bundled `frosted-jelly` Compose library implements `FrostedQuietCard` and `FrostedGlassCard`; the final column maps each recipe to the existing Arc Music implementation.
+
+## Card selection rule
+
+Use **`FrostedQuietCard`** for every card placed directly on the plain Frosted Jelly page background. This includes Home sections, settings groups, information panels, list containers, and stats cards. Do not add blur, noise, a border, or a drop shadow to create separation; the fill difference is the separation.
+
+Use **`FrostedGlassCard`** only for floating layers over artwork, video, scrolling content, or another non-uniform backdrop that should remain visible through the surface. If the backdrop is only a solid white or black page, glass adds no useful information and is the wrong component.
+
+`FrostedQuietCard` is the base for ordinary content cards. A documented specialized variant may add semantic or artwork-derived color, but it must not switch to blur on a plain page or add a default border or shadow.
+
+| Contract | `FrostedQuietCard` |
+| --- | --- |
+| Shape | 32dp corners (`radius.surface.large`) |
+| Fill | `surfaceContainer` at 55% alpha over the page background |
+| Blur / noise | None |
+| Border | None |
+| Shadow | None |
+| Default content padding | 24dp (`space.page.gutter`) |
+| Foreground | `onSurface` and `onSurfaceVariant`, rendered sharply above the fill |
+| Dark reference | `#0B0B0B` card on `#000000` page |
+| Light reference | `#F6F2F1` card on `#FCF8F9` page |
+
+The reference hex values describe the approved appearance. Implement the card with theme roles so it remains correct in both modes and over future palette changes.
 
 ## Surfaces, navigation and media
 
 | Frosted Jelly name | Visual contract | Arc Music implementation / where to see it |
 | --- | --- | --- |
-| **FrostedGlassSurface** | Rounded translucent surface; API-aware blur path; theme tint and controlled noise; tint fallback when blur is unavailable. | `ReusableComponents.kt`: `glassEffect`; Home bottom controls, mini-player and other glass surfaces. |
-| **FrostedQuietCard** | A quiet translucent card using a 32dp shape and surface-container color at 55% alpha. It does not blur the content behind it; distinguish it from `FrostedGlassSurface`. | `MainActivity.kt`: `GlassCard`; stats, collection and info cards. |
+| **FrostedGlassSurface** | Rounded translucent surface; API-aware blur path; theme tint and controlled noise; tint fallback when blur is unavailable. Reserve for layers over artwork or other non-uniform content, not cards on a plain page. Compose name: `FrostedGlassCard`. | `ReusableComponents.kt`: `glassEffect`; Home bottom controls, mini-player and other glass surfaces. |
+| **FrostedQuietCard** | Required default for cards on plain page backgrounds: 32dp shape, `surfaceContainer` at 55% alpha, no blur, border, or shadow. Foreground content stays sharp. | `MainActivity.kt`: `GlassCard`; stats, collection and info cards. |
 | **FrostedArtworkGlow** | Oversized low-contrast radial glow with slow drift, breathing opacity and artwork-aware color. | `ReusableComponents.kt`: `AnimatedGlowBackground`; Home, welcome overlay, Canvas settings, playlist creation. |
 | **FrostedNavigationBar** | Floating glass bar; moving selected capsule; filled/outline icon transition; tactile press and show/hide. | `ReusableComponents.kt`: `BottomNavigation`; `MainActivity.kt`: bottom of main destinations. |
 | **FrostedMiniPlayer** | 76dp rounded frosted row with 48dp artwork, title/artist, playback actions, optional swipe-to-dismiss, immersive raised tint. | `ReusableComponents.kt`: `MiniPlayer`; appears above the bottom navigation across app screens. |
@@ -36,7 +58,7 @@ Names in the first column are **design-system names** for future reuse. They are
 | **FrostedTrackSkeleton** | 56dp cover or number block plus two text placeholders. | `ReusableComponents.kt`; track loading states. |
 | **FrostedArtworkSkeleton** | 120dp artwork placeholder with title/subtitle bars. | `ReusableComponents.kt`; grid loading states. |
 | **FrostedShimmer** | Diagonal low-contrast sweep over themed skeleton placeholders. | `AnimationUtils.kt`; album, artist, playlist and share loading views. |
-| **FrostedListeningTimeReadout** | Glass-card period selector and staggered character-by-character time change. | `ListeningStatsScreen.kt`: `TotalListeningTimeCard` / `PopInText`; Listening Stats. |
+| **FrostedListeningTimeReadout** | Quiet-card period selector and staggered character-by-character time change. | `ListeningStatsScreen.kt`: `TotalListeningTimeCard` / `PopInText`; Listening Stats. |
 | **FrostedActivityChart** | Neutral capsule bars grow to represent period activity; horizontal scrolling when data is dense. | `ListeningStatsScreen.kt`: `TimelineActivitySection`; Listening Stats. |
 | **FrostedArtistStatTile** | Circular artist image, name and listening time; refreshed row fades in with blur resolving away. | `ListeningStatsScreen.kt`: `TopArtistsSection`; Listening Stats. |
 | **FrostedGenreCard** | Paired information cards with mapped icons and cycling Material-role container colors. | `ListeningStatsScreen.kt`: `TopGenresSection`; Listening Stats. |

@@ -43,6 +43,14 @@ The Frosted Jelly large surface radius is **32dp** (`radius.surface.large`). The
 
 These are system reference values, not an exhaustive list of every component-specific shape. Arc Music may use additional product-specific dimensions; retain the hierarchy and document meaningful exceptions when applying the system.
 
+## Quiet cards on plain backgrounds
+
+`FrostedQuietCard` is the default card for any screen whose canvas is the plain light or dark page background. Use a 32dp rounded shape, `surfaceContainer` at 55% alpha, no blur, no border, and no shadow. Primary content uses `onSurface`; secondary content uses `onSurfaceVariant`. Text and controls stay in a sharp foreground layer.
+
+The approved rendered reference is `#0B0B0B` on the `#000000` dark page and `#F6F2F1` on the `#FCF8F9` light page. Use semantic theme roles in code rather than hardcoding those rendered values.
+
+Reserve frosted glass for floating layers over artwork, video, lists, or other non-uniform content. A solid white or black page does not provide a meaningful backdrop to blur, so using glass there is unnecessary and visually weaker than the quiet-card fill.
+
 ## Frosted glass rendering recipe
 
 The shared `glassEffect` chooses a path based on OS support. The component shape clips the effect; the tint and noise are inputs so surfaces can be tuned consistently.

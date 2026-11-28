@@ -8,7 +8,7 @@ This is the second-pass catalog of distinct visual recipes found beyond the glob
 
 ### Frosted Quiet Card
 
-Arc's shared `GlassCard` is not a blur surface: it uses `surfaceContainer` at **55% alpha**, clipped to the shared **32dp** radius. Use this for quiet content groupings where the page shows through slightly. Keep the blur-backed `FrostedGlassSurface` separate so naming communicates the rendering behavior. Reference: `MainActivity.kt`, `GlassCard`; used by Listening Stats and collection widgets.
+`FrostedQuietCard` is the required default for every card placed directly on the plain light or dark page background. It uses `surfaceContainer` at **55% alpha**, clipped to the shared **32dp** radius, with **no blur, border, or shadow**. Keep foreground text and controls sharp, and keep the blur-backed `FrostedGlassCard` separate for layers over artwork or other non-uniform content. Arc Music reference: `MainActivity.kt`, `GlassCard`; used by Listening Stats and collection widgets.
 
 ### Frosted Search Field
 

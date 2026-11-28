@@ -40,7 +40,7 @@ Source and color behavior: [Foundations](../Foundations/FOUNDATIONS.md#color-mon
 | Token | Frosted Jelly reference | Typical use |
 | --- | --- | --- |
 | `radius.surface.large` | 32dp | General large surfaces and mini-player. |
-| `radius.artwork.home` | 36dp | Home feature artwork and album artwork. |
+| `radius.artwork.home` | 24dp | Home artwork tiles and album artwork. |
 | `radius.artwork.artist` | 48dp | Non-immersive artist hero artwork. |
 | `radius.capsule` | 50% / fully rounded | Pills, capsules and round controls. |
 | `space.page.gutter` | 24dp | Common horizontal page margin. |
@@ -77,12 +77,33 @@ The rendering paths and fallbacks are specified in [Platform guidance](../Platfo
 | --- | --- |
 | `FrostedHomeFeatureCard` | 1.3:1 image ratio, 36dp corners, 16dp shadow. |
 | `FrostedNavigationBar` | 70dp bar; selected capsule 64×44dp. |
-| `FrostedQuietCard` | 32dp corners; surface-container fill at 55% alpha; no backdrop blur. |
-| `FrostedListeningTimeReadout` | 180dp glass pager card. |
-| `FrostedActivityChart` | 256dp glass card. |
+| `FrostedQuietCard` | Required default for cards on plain page backgrounds: 32dp corners; `surfaceContainer` at 55% alpha; no blur, border, or shadow. |
+| `FrostedListeningTimeReadout` | 180dp quiet pager card. |
+| `FrostedActivityChart` | 256dp quiet card. |
 | `FrostedCollectionScoreRing` | 240dp ring, 12dp rounded stroke, 64sp score. |
 | `FrostedCollectionStoryCard` | 300dp height, 24dp corners. |
 | `FrostedGenreSpotlight` | 28dp corners; 52sp / 62sp title. |
+
+### Plain-background card contract
+
+`FrostedQuietCard` is the required default whenever a card sits directly on the plain Frosted Jelly page background. The bundled Compose component implements this contract.
+
+| Component token | Value |
+| --- | --- |
+| `card.quiet.background` | `surfaceContainer` at 0.55 alpha over `background` |
+| `card.quiet.radius` | `radius.surface.large` / 32dp |
+| `card.quiet.padding` | `space.page.gutter` / 24dp by default |
+| `card.quiet.blur` | None |
+| `card.quiet.border` | None |
+| `card.quiet.shadow` | None |
+| `card.quiet.foreground` | `onSurface` for primary content; `onSurfaceVariant` for secondary content |
+
+| Rendered reference | Card | Page |
+| --- | --- | --- |
+| Dark | `#0B0B0B` | `#000000` |
+| Light | `#F6F2F1` | `#FCF8F9` |
+
+The rendered hex values are screenshot references for visual QA. Components must use the semantic Material theme roles rather than hardcoding card colors. Use `FrostedGlassCard` only when a layer floats over artwork or other non-uniform content and a real backdrop is worth preserving.
 
 See the [component catalog](../Components/COMPONENTS.md) and [layout patterns](../Patterns/LAYOUTS_AND_SCRIMS.md) for the full visual contracts.
 

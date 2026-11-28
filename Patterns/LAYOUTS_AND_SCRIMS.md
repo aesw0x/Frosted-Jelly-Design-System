@@ -34,9 +34,9 @@ The bottom scrim's target height is derived from visible chrome: navigation cont
 
 ## Listening Stats composition
 
-The stats page is a physics-bounce vertical list with **24dp top/bottom breathing room** and **32dp vertical spacing** between major cards/sections. Its period readout is a 180dp glass pager card; the activity chart is a 256dp glass card. Artist images use circular 112dp crops; the period-specific chart uses neutral pill bars and horizontal scrolling when columns need more room.
+The stats page is a physics-bounce vertical list with **24dp top/bottom breathing room** and **32dp vertical spacing** between major cards/sections. Its period readout is a 180dp quiet pager card; the activity chart is a 256dp quiet card. Artist images use circular 112dp crops; the period-specific chart uses neutral pill bars and horizontal scrolling when columns need more room.
 
-The generic `GlassCard` used here is a **quiet translucent fill** (`surfaceContainer` at 55% alpha, 32dp corners), not a backdrop-blurred pane. Reserve the word “glass” in component specs for either the broad family or explicitly say which treatment is used: blur-backed glass and translucent quiet cards are different recipes in this app.
+The generic `GlassCard` used here is a **quiet translucent fill** (`surfaceContainer` at 55% alpha, 32dp corners), not a backdrop-blurred pane. Apply `FrostedQuietCard` to every card directly on the plain light or dark page background, not only stats. Reserve blur-backed glass for floating layers over artwork or other non-uniform content, and explicitly name which treatment is used: blur-backed glass and translucent quiet cards are different recipes.
 
 Stats includes two deliberate color exceptions to the monochrome framework: Listening Personality uses a low-alpha personality-specific gradient and border; the locked card uses a primary-to-tertiary gradient progress fill. Collection Health uses semantic status colors for warning/success rows while keeping its score ring neutral.
 

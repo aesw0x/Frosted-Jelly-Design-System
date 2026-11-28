@@ -27,14 +27,16 @@ Frosted Jelly gives teams a coherent way to build interfaces that feel soft, foc
 
 **Arc Music** is an example app built with Frosted Jelly. Explore the app to see the system applied across playback, artwork-led pages, navigation, search, stats, and more.
 
-> This repository is the design-system specification and pattern catalog. It is not currently a compiled UI component package.
+Frosted Jelly also includes a reusable Android/Compose library and a bundled demo app. The library owns the tokens, theme, cards, glass treatment, and motion primitives; the app demonstrates them without burying reusable code in screen-specific implementations.
+
+> The `frosted-jelly` module is the reusable Compose library. The `app` module is the Frosted Jelly demo with application ID `com.aeswox.frostedjelly`.
 
 ## At a glance
 
 | Foundation | Frosted Jelly approach |
 | --- | --- |
 | **Color** | Quiet monochrome surfaces; purposeful color from meaningful content |
-| **Surfaces** | Frosted translucency with a tinted fallback when blur is unavailable |
+| **Surfaces** | Flat quiet cards on plain backgrounds; frosted glass reserved for layers over artwork or moving content |
 | **Shape** | Rounded geometry with a clear hierarchy from capsules to large panels |
 | **Motion** | Tactile feedback and fluid transitions that support the interaction |
 | **Content** | Contrast, scrims, and adaptive color designed into each composition |
@@ -80,7 +82,21 @@ Arc Music is a music player built with Frosted Jelly. Browse the source and app 
 
 Start with the [foundations](Foundations/FOUNDATIONS.md), then use the [tokens](Tokens/TOKENS.md), [component contracts](Components/COMPONENTS.md), and [patterns](Patterns/README.md) together. Treat the documented values as shared defaults; adapt them only when the product, platform, or accessibility needs call for it, and keep the visual relationships intact.
 
-Frosted Jelly is implementation-agnostic. Arc Music demonstrates one Android implementation using Jetpack Compose and Material 3; other platforms can preserve the visual contracts with their native tools.
+Frosted Jelly is implementation-agnostic as a visual language. The included `frosted-jelly` library provides an Android implementation using Jetpack Compose and Material 3; Arc Music demonstrates the same contracts in a full product.
+
+### Choose the card by its background
+
+Use `FrostedQuietCard` for every card placed directly on the plain light or dark page background. It uses a 32dp rounded shape, `surfaceContainer` at 55% alpha, no border, no shadow, and no blur. Reserve `FrostedGlassCard` for floating layers over artwork, lists, video, or other content that should remain visible through the surface. Keep text and controls in the foreground layer so they stay sharp.
+
+## Run the demo
+
+From the repository root:
+
+```bash
+./gradlew :app:assembleDebug
+```
+
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. The current Home demo follows the system light/dark setting and shows the exact page backgrounds and an Inter type specimen inside the default borderless quiet card. Both color schemes cover the current Home screen, both card components, typography, spacing, and motion primitives.
 
 ## License
 

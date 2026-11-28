@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Frosted Jelly</string>
+    <color name="frosted_background">#FCF8F9</color>
+    <color name="ic_launcher_background">#0D0D0D</color>
+</resources>
