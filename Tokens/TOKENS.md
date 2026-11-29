@@ -11,10 +11,11 @@ This page is the quick reference for Frosted Jelly's named visual values. Use th
 | Headline Large | Inter Bold, 34sp / 40sp. |
 | Headline Medium | Inter SemiBold, 24sp / 32sp. |
 | Body Large | Inter Medium, 16sp / 24sp. |
-| Body Medium | Inter Normal, 14sp / 20sp. |
+| Body Medium | Inter Medium, 14sp / 20sp. |
 | Label Small | Inter SemiBold, 12sp / 16sp. |
 | Immersive detail title | 40sp / 46sp; component override. |
 | Home feature title | 30sp; component override. |
+| Mini-player title | Body Large with Bold; exact Arc component exception. |
 
 The source theme defines a Material 3 role palette. These selected values make the neutral foundation concrete; use semantic roles (such as `surface`, `onSurface`, `outline` and `error`) in components instead of hardcoding hex values. Artwork-derived color is an accent input, not a replacement for text and status roles.
 
@@ -44,14 +45,14 @@ Source and color behavior: [Foundations](../Foundations/FOUNDATIONS.md#color-mon
 | `radius.artwork.artist` | 48dp | Non-immersive artist hero artwork. |
 | `radius.capsule` | 50% / fully rounded | Pills, capsules and round controls. |
 | `space.page.gutter` | 24dp | Common horizontal page margin. |
+| `space.bottom.chromeClearance` | 120dp plus the system navigation-bar inset | Scroll content clearance beneath floating navigation. |
+| `size.player.mini.clearance` | 80dp minimum | Additional scroll-content clearance while the mini-player is visible; grow with the measured row height. |
 | `size.action.primary.height` | 56dp | Common primary action button. |
 | `size.artwork.home` | 160dp square | Home artwork tile. |
 | `size.player.mini.height` | 76dp | Mini-player row. |
 | `size.player.mini.artwork` | 48dp square | Mini-player artwork, 16dp corners. |
 
-The spacing scale standardizes common layout increments. Use component-specific values only when the documented composition calls for them. See [Foundations: shape and spacing](../Foundations/FOUNDATIONS.md#shape-and-spacing).
-
-**Frosted Jelly spacing scale:** `4, 8, 12, 16, 20, 24, 32, 40, 48, 64dp`. Use these increments for new layouts; retain component-specific exceptions only when the composition needs them.
+The spacing scale is mandatory for layout padding, gaps and spacers: **4, 8, 12, 16, 20, 24, 32, 40, 48, 64dp**. Control internals may also use **2, 6, 10 and 14dp**. Components may define named dimensions for artwork, glyphs, bar heights and chrome clearance; those values are not general spacing steps. Siblings doing the same job use the same value. Fix alignment in container padding, gaps or shared tokens, never with a one-off item margin.
 
 **Interaction size:** use a minimum **48 × 48dp** hit area for interactive controls, even when the visible icon is smaller. See [Accessibility](../Accessibility/ACCESSIBILITY.md#interaction-targets).
 
@@ -77,6 +78,8 @@ The rendering paths and fallbacks are specified in [Platform guidance](../Platfo
 | --- | --- |
 | `FrostedHomeFeatureCard` | 1.3:1 image ratio, 36dp corners, 16dp shadow. |
 | `FrostedNavigationBar` | 70dp bar; selected capsule 64×44dp. |
+| `FrostedMiniPlayer` | 76dp minimum glass row; 32dp corners; 48dp artwork; 22dp glyphs in 48dp targets; 150px standalone swipe-dismiss threshold. |
+| `FrostedModalSheet` | 36dp top corners; 32×4dp handle; content wraps up to 75% of screen height; 93.5dp reveal travel; 300ms content-size morph. |
 | `FrostedQuietCard` | Required default for cards on plain page backgrounds: 32dp corners; `surfaceContainer` at 55% alpha; no blur, border, or shadow. |
 | `FrostedListeningTimeReadout` | 180dp quiet pager card. |
 | `FrostedActivityChart` | 256dp quiet card. |

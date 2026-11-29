@@ -4,7 +4,7 @@ These compositions are Frosted Jelly layout recipes that make the parts feel lik
 
 ## Home screen composition
 
-The main Home content is a vertically scrolling sequence with 24dp top padding, 32dp between major sections and commonly 24dp horizontal gutters. The order is header, feature card, recently played, recommendations, collection health and a Listening Stats summary. The mini-player and navigation reserve bottom space as they appear. Scrolling uses the custom physics bounce.
+The main Home content is a vertically scrolling sequence with the status-bar inset plus 24dp top padding, 32dp between major sections and commonly 24dp horizontal gutters. The order is header, feature card, recently played, recommendations, collection health and a Listening Stats summary. The mini-player and navigation reserve bottom space as they appear. Scrolling uses the custom physics bounce.
 
 ### Home feature card (`FrostedHomeFeatureCard`)
 
@@ -20,7 +20,7 @@ Album, artist and playlist pages can switch from conventional detail layout into
 
 - The hero occupies a square region. Artwork sits behind the scrolling content; title and two 56dp capsule actions are aligned at the lower edge with 24dp side insets.
 - Artwork is cropped to fill, shifts upward at 0.6× scroll, and dissolves as the header collapses. A 260dp bottom gradient lands on the sampled immersive background to avoid a color seam.
-- The detail list is full-width while immersive; its sections regain 24dp horizontal padding. The hero/action group is separated from following content by a 52dp spacer.
+- The detail list is full-width while immersive; its sections regain 24dp horizontal padding. The hero/action group is separated from following content by 40dp for artist details and 48dp for album and playlist details.
 - The dominant cover color becomes the page background after luminance/HSL limiting. A selected vibrant accent colors actions; text and cards use translucent white treatments over the immersive background.
 - Back and More actions respond to scroll direction and can disappear while the title snaps to the action row's alignment point.
 
@@ -28,7 +28,13 @@ In standard detail mode, pages return to inset content. Album artwork is 280dp s
 
 ## Bottom chrome layout
 
-The navigation surface is 70dp tall. The main screen places it with 24dp horizontal margins and 12dp bottom spacing plus the system inset. Where a mini-player is present, the two surfaces are separated by 16dp. Bottom content padding grows with visibility so scroll content can clear the chrome.
+The navigation surface is 70dp tall. The main screen places it with 24dp horizontal margins and 12dp bottom spacing plus the system inset. Scrollable screens reserve `space.bottom.chromeClearance` (120dp) plus the system navigation-bar inset so the final item can clear the floating bar.
+
+The bundled collapsed mini-player uses 24dp horizontal gutters and a 90dp bottom offset plus the system inset while navigation is visible. With the 70dp navigation bar and its 12dp bottom spacing, this leaves an 8dp gap between the surfaces. When navigation is hidden, the mini-player uses a 24dp bottom offset plus the system inset. Its visible state adds at least `size.player.mini.clearance` (80dp) to scroll-content clearance, growing with the measured row height for large text; the offset and clearance animate with a no-bounce, low-stiffness spring.
+
+Tapping the mini-player or dragging it upward opens the full-screen player through `FrostedPlayerContainer`. A downward drag collapses the expanded player; while collapsed, a downward drag beyond the row's dismissal threshold dismisses it and pauses demo playback. The container owns these gestures, so the embedded mini-player's independent swipe handler stays disabled. Back follows the same destination hierarchy: Lyrics/Queue → full player → underlying screen.
+
+The Home track-options button opens a separate `FrostedModalSheet` action menu. It does not connect to or expand the mini-player. Its content wraps to the selected menu and caps at 75% of screen height, with internal scrolling for large text.
 
 The bottom scrim's target height is derived from visible chrome: navigation contributes 70dp, mini-player contributes 80dp to the gradient calculation, and layout breathing room is added; system bottom inset is included. Height uses a no-bounce spring, alpha fades over 220ms. The reusable gradient stops are transparent → background at 28% → background at 76% → opaque background.
 
@@ -43,7 +49,7 @@ Stats includes two deliberate color exceptions to the monochrome framework: List
 ## Other recurring content layouts
 
 - **Collection Growth story cards:** 300dp-tall, 24dp-rounded artwork cards. A top-right circular dismiss affordance floats above a vertical fade from transparent through surface at 80% to solid surface; title, owned/total detail and action sit in a 20dp bottom inset.
-- **Genre Spotlight:** a 28dp rounded panel with a 1dp low-alpha outline, 32dp vertical / 24dp horizontal padding, small capsule eyebrow, large 52/62sp genre title and primary shuffle capsule.
+- **Genre Spotlight:** a 28dp rounded panel with a 1dp low-alpha outline, 32dp vertical / 24dp horizontal padding, an optional category chip only when it communicates real context, large 52/62sp genre title and primary shuffle capsule.
 - **Library multi-select:** a context-dependent bottom action dock uses 36dp corners, 24dp outer horizontal gutters, neutral raised fill, and icon-over-label actions; destructive action takes the semantic error color.
 - **Search:** 32dp rounded field, 24dp internal side padding and 12dp gap from icon to input. AI mode is a 300ms color transition using a low-alpha primary fill and accent icon tint.
 - **Collection Health score:** 240dp ring with a 12dp rounded stroke around a 64sp score; neutral foreground and a soft neutral track preserve the monochrome feel.

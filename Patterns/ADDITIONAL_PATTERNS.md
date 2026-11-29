@@ -38,7 +38,7 @@ This page has its own card-sized shimmer instead of the shared shimmer helper: g
 
 ### Frosted Genre Spotlight
 
-Genre detail begins with a 28dp rounded, low-outline panel, 32dp vertical and 24dp horizontal padding, a small capsule eyebrow, oversized display title, short supporting line and capsule shuffle action. It reads monochrome and editorial rather than like an artwork card. Reference: `GenreHubScreen.kt`, `GenreHeroSection`.
+Genre detail begins with a 28dp rounded, low-outline panel, 32dp vertical and 24dp horizontal padding, an optional category label when it communicates real context, oversized display title, short supporting line and capsule shuffle action. Omit decorative eyebrows. It reads monochrome and editorial rather than like an artwork card. Reference: `GenreHubScreen.kt`, `GenreHeroSection`.
 
 ### Frosted Listening Personality
 

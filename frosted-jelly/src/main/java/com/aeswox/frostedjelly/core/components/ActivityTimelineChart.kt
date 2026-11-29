@@ -28,6 +28,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,6 +48,11 @@ fun FrostedActivityTimelineChart(
     animationKey: Any = rangeLabel,
 ) {
     val maxMinutes = entries.maxOfOrNull { it.value }?.takeIf { it > 0L } ?: 1L
+    val accessibleSummary = if (entries.isEmpty()) {
+        "$rangeLabel activity: no data"
+    } else {
+        "$rangeLabel activity: " + entries.joinToString { "${it.label}, ${it.value} minutes" }
+    }
     val animatedProgress = remember(animationKey) { Animatable(0f) }
 
     LaunchedEffect(animationKey) {
@@ -62,7 +69,7 @@ fun FrostedActivityTimelineChart(
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Bottom,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = "Activity Timeline",
@@ -82,18 +89,21 @@ fun FrostedActivityTimelineChart(
         FrostedQuietCard(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(256.dp),
+                .height(256.dp)
+                .clearAndSetSemantics {
+                    contentDescription = accessibleSummary
+                },
             contentPadding = PaddingValues(FrostedSpacing.pageGutter),
         ) {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                val spacing = 8.dp
+                val spacing = FrostedSpacing.xs
                 val itemCount = entries.size
                 if (itemCount == 0) return@BoxWithConstraints
 
                 val itemWidth = if (itemCount <= 7) {
                     (maxWidth - spacing * (itemCount - 1)) / itemCount
                 } else {
-                    val minItemWidth = 40.dp
+                    val minItemWidth = FrostedSpacing.xxl
                     val requiredWidth = (minItemWidth + spacing) * itemCount - spacing
                     if (requiredWidth > maxWidth) {
                         minItemWidth

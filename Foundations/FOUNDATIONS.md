@@ -23,10 +23,12 @@ Frosted Jelly's typeface is **Inter**, with Normal, Medium, SemiBold, Bold and E
 | Headline Large | 34sp / 40sp, Bold |
 | Headline Medium | 24sp / 32sp, SemiBold |
 | Body Large | 16sp / 24sp, Medium |
-| Body Medium | 14sp / 20sp, Normal |
+| Body Medium | 14sp / 20sp, Medium |
 | Label Small | 12sp / 16sp, SemiBold |
 
 Other Material typography roles are assigned Inter as their family. Feature compositions deliberately override shared sizes: for example, the Home hero title is 30sp and immersive detail titles are 40sp with 46sp line height. Preserve those as component-level styles. Arc Music implements the type system in `app/src/main/java/com/aeswox/arcmusic/ui/theme/Type.kt`, plus `MainActivity.kt`, `AlbumDetailsScreen.kt` and `ArtistDetailsScreen.kt`.
+
+Use Medium or SemiBold for ordinary body text, controls and metadata. Bold remains available for compact headings, while ExtraBold is reserved for intentional display roles such as Home and immersive detail titles. Do not use 800–900 weights to make routine UI feel louder; use size, color and spacing for hierarchy.
 
 ## Shape and spacing
 
@@ -42,6 +44,10 @@ The Frosted Jelly large surface radius is **32dp** (`radius.surface.large`). The
 | Artwork tiles on Home | 160dp square, 24dp radius |
 
 These are system reference values, not an exhaustive list of every component-specific shape. Arc Music may use additional product-specific dimensions; retain the hierarchy and document meaningful exceptions when applying the system.
+
+Layout padding, gaps and spacers use the shared **4, 8, 12, 16, 20, 24, 32, 40, 48 and 64dp** scale. Control internals may also use 2, 6, 10 and 14dp. Named component dimensions such as artwork widths, glyph sizes and bar heights are separate from the spacing scale.
+
+Rows share one leading text line, one icon column and one trailing edge. Toolbar items center on a common line when their heights differ. Correct the container's padding, gap or shared token instead of adding a one-off margin to a single child.
 
 ## Quiet cards on plain backgrounds
 

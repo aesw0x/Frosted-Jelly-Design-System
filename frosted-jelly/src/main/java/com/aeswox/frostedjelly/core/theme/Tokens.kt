@@ -13,6 +13,7 @@ object FrostedSpacing {
     val xxl = 40.dp
     val xxxl = 48.dp
     val section = 64.dp
+    val bottomChromeClearance = 120.dp
 }
 
 object FrostedRadius {
@@ -32,4 +33,5 @@ object FrostedSize {
     val homeArtwork = 160.dp
     val miniPlayerHeight = 76.dp
     val miniPlayerArtwork = 48.dp
+    val miniPlayerContentClearance = 80.dp
 }

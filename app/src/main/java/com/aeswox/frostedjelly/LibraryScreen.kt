@@ -24,10 +24,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -50,6 +53,7 @@ import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -118,18 +122,18 @@ internal val Artists = listOf(
 )
 
 internal val Playlists = listOf(
-    LibraryEntry("Window Seat", "Playlist • 18 songs", R.drawable.library_photo_piano),
-    LibraryEntry("Late Night Glass", "Playlist • 24 songs", R.drawable.library_photo_score_bright),
-    LibraryEntry("Love Letters", "Playlist • 16 songs", R.drawable.library_photo_heart),
-    LibraryEntry("Tiny Wonders", "Playlist • 12 songs", R.drawable.library_photo_beetle),
-    LibraryEntry("Slow Mornings", "Playlist • 20 songs", R.drawable.library_photo_score_warm),
-    LibraryEntry("Soft Focus", "Playlist • 22 songs", R.drawable.library_photo_music_heart),
-    LibraryEntry("Paper Dreams", "Playlist • 15 songs", R.drawable.library_photo_sheet_rolls),
-    LibraryEntry("Neon Rain", "Playlist • 19 songs", R.drawable.library_album_03),
-    LibraryEntry("Quiet Current", "Playlist • 17 songs", R.drawable.library_album_01),
-    LibraryEntry("Sunday Static", "Playlist • 21 songs", R.drawable.library_album_04),
-    LibraryEntry("Warm Signal", "Playlist • 14 songs", R.drawable.library_album_02),
-    LibraryEntry("Second Light", "Playlist • 23 songs", R.drawable.library_album_06),
+    LibraryEntry("Window Seat", "18 songs", R.drawable.library_photo_piano),
+    LibraryEntry("Late Night Glass", "24 songs", R.drawable.library_photo_score_bright),
+    LibraryEntry("Love Letters", "16 songs", R.drawable.library_photo_heart),
+    LibraryEntry("Tiny Wonders", "12 songs", R.drawable.library_photo_beetle),
+    LibraryEntry("Slow Mornings", "20 songs", R.drawable.library_photo_score_warm),
+    LibraryEntry("Soft Focus", "22 songs", R.drawable.library_photo_music_heart),
+    LibraryEntry("Paper Dreams", "15 songs", R.drawable.library_photo_sheet_rolls),
+    LibraryEntry("Neon Rain", "19 songs", R.drawable.library_album_03),
+    LibraryEntry("Quiet Current", "17 songs", R.drawable.library_album_01),
+    LibraryEntry("Sunday Static", "21 songs", R.drawable.library_album_04),
+    LibraryEntry("Warm Signal", "14 songs", R.drawable.library_album_02),
+    LibraryEntry("Second Light", "23 songs", R.drawable.library_album_06),
 )
 
 private data class LibraryHeroSelection(
@@ -148,11 +152,16 @@ private data class LibraryHeroSession(
 )
 
 @Composable
-fun LibraryScreen(onDetailsVisibilityChanged: (Boolean) -> Unit = {}) {
+fun LibraryScreen(
+    onDetailsVisibilityChanged: (Boolean) -> Unit = {},
+    onImmersiveColorChanged: (Color?) -> Unit = {},
+    extraBottomClearance: Dp = 0.dp,
+) {
     var expandedSections by rememberSaveable { mutableStateOf(emptySet<String>()) }
     var activeHero by remember { mutableStateOf<LibraryHeroSession?>(null) }
     var closingHeroes by remember { mutableStateOf(emptyList<LibraryHeroSession>()) }
     var nextSessionId by remember { mutableLongStateOf(1L) }
+    val navigationBottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     val artworkSlots = remember {
         val slots = mutableMapOf<String, FrostedHeroArtworkSlot>()
@@ -182,6 +191,9 @@ fun LibraryScreen(onDetailsVisibilityChanged: (Boolean) -> Unit = {}) {
 
     LaunchedEffect(detailsVisible) {
         onDetailsVisibilityChanged(detailsVisible)
+        if (!detailsVisible) {
+            onImmersiveColorChanged(null)
+        }
     }
 
     val toggleSection: (String) -> Unit = { title ->
@@ -270,7 +282,10 @@ fun LibraryScreen(onDetailsVisibilityChanged: (Boolean) -> Unit = {}) {
                 }
                 .statusBarsPadding(),
             userScrollEnabled = isInteractive,
-            contentPadding = PaddingValues(top = FrostedSpacing.pageGutter, bottom = 120.dp),
+            contentPadding = PaddingValues(
+                top = FrostedSpacing.pageGutter,
+                bottom = FrostedSpacing.bottomChromeClearance + navigationBottomInset + extraBottomClearance,
+            ),
             verticalArrangement = Arrangement.spacedBy(FrostedSpacing.xl),
         ) {
             item {
@@ -336,6 +351,11 @@ fun LibraryScreen(onDetailsVisibilityChanged: (Boolean) -> Unit = {}) {
             key(session.sessionId) {
                 val selection = session.selection
                 val immersiveColor = rememberLibraryImmersiveColor(selection.entry.artwork)
+                SideEffect {
+                    if (!session.isClosing) {
+                        onImmersiveColorChanged(immersiveColor)
+                    }
+                }
                 FrostedHeroMorphOverlay(
                     session = FrostedHeroSession(
                         itemId = selection.itemId,
@@ -395,8 +415,9 @@ private fun LibrarySection(
         )
         Spacer(modifier = Modifier.height(FrostedSpacing.md))
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val expandedWidth = (maxWidth - FrostedSpacing.pageGutter * 2).coerceAtLeast(0.dp)
             val expandedColumns = (
-                (maxWidth.value + itemSpacing.value) /
+                (expandedWidth.value + itemSpacing.value) /
                     (expandedItemMinWidth.value + itemSpacing.value)
                 ).toInt().coerceAtLeast(1)
 
@@ -432,7 +453,10 @@ private fun LibrarySection(
             ) { isExpanded ->
                 val layout = if (isExpanded) "expanded" else "collapsed"
                 if (isExpanded) {
-                    Column(verticalArrangement = Arrangement.spacedBy(itemSpacing)) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = FrostedSpacing.pageGutter),
+                        verticalArrangement = Arrangement.spacedBy(itemSpacing),
+                    ) {
                         entries.chunked(expandedColumns).forEach { rowEntries ->
                             Row(horizontalArrangement = Arrangement.spacedBy(itemSpacing)) {
                                 rowEntries.forEach { entry ->
@@ -501,7 +525,7 @@ private fun SectionHeader(
             .fillMaxWidth()
             .padding(horizontal = FrostedSpacing.pageGutter),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Bottom,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = title,
@@ -516,10 +540,15 @@ private fun SectionHeader(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = if (expanded) "Show less" else "See all",
+                text = if (expanded) {
+                    "Show fewer ${title.lowercase()}"
+                } else {
+                    "Show all ${title.lowercase()}"
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Spacer(modifier = Modifier.width(FrostedSpacing.xs))
             Icon(
                 imageVector = ArcChevronRightIcon,
                 contentDescription = null,

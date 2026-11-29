@@ -1,6 +1,6 @@
 # Frosted Jelly component catalog
 
-Names in the first column are **design-system names** for future reuse. They are not claims that Arc Music already exposes composables with those exact names. The bundled `frosted-jelly` Compose library implements `FrostedQuietCard` and `FrostedGlassCard`; the final column maps each recipe to the existing Arc Music implementation.
+Names in the first column are **design-system names** for future reuse. They are not claims that Arc Music already exposes composables with those exact names. The bundled `frosted-jelly` Compose library implements `FrostedQuietCard`, `FrostedGlassCard`, `FrostedBottomNavigation`, `FrostedMiniPlayer`, `FrostedPlayerContainer`, `FrostedModalSheet`, the chart/calendar components and the immersive hero morph; the final column maps each recipe to the existing Arc Music implementation. The demo uses the specialized navigation and playback components rather than placing `FrostedGlassCard` around their fixed layouts.
 
 ## Card selection rule
 
@@ -32,15 +32,70 @@ The reference hex values describe the approved appearance. Implement the card wi
 | **FrostedQuietCard** | Required default for cards on plain page backgrounds: 32dp shape, `surfaceContainer` at 55% alpha, no blur, border, or shadow. Foreground content stays sharp. | `MainActivity.kt`: `GlassCard`; stats, collection and info cards. |
 | **FrostedArtworkGlow** | Oversized low-contrast radial glow with slow drift, breathing opacity and artwork-aware color. | `ReusableComponents.kt`: `AnimatedGlowBackground`; Home, welcome overlay, Canvas settings, playlist creation. |
 | **FrostedNavigationBar** | Floating glass bar; moving selected capsule; filled/outline icon transition; tactile press and show/hide. | `ReusableComponents.kt`: `BottomNavigation`; `MainActivity.kt`: bottom of main destinations. |
-| **FrostedMiniPlayer** | 76dp rounded frosted row with 48dp artwork, title/artist, playback actions, optional swipe-to-dismiss, immersive raised tint. | `ReusableComponents.kt`: `MiniPlayer`; appears above the bottom navigation across app screens. |
-| **FrostedPlayerSheet** | Drag-linked mini/expanded/full player states; corner, position and content transitions follow expansion. | `ui/components/PlayerBottomSheet.kt`; Now Playing flow. |
+| **FrostedMiniPlayer** | 76dp rounded frosted row with 48dp artwork, title/artist, playback actions, optional expansion, optional swipe-to-dismiss and immersive raised tint. | `ReusableComponents.kt`: `MiniPlayer`; appears above the bottom navigation across app screens. |
+| **FrostedPlayerContainer** | Arc-style full-screen vertical player morph with crossfade, shape interpolation, drag thresholds and a stationary progressive 12dp Compose blur behind the sharp player. | `ui/components/PlayerBottomSheet.kt`; reusable implementation in `PlayerContainer.kt`. |
 | **FrostedHomeFeatureCard** | 1.3:1 full-image pager; 36dp corners; 16dp shadow; bottom text/scrim; suggestion metadata or now-playing lyrics. | `MainActivity.kt`: `HeroSection`; Home screen. |
 | **FrostedImmersiveArtworkHeader** | Square full-bleed cover/photo, palette-tinted background, parallax/fade, overlaid title and actions, collapse snap. Not a separate raised card. | `ReusableComponents.kt`: immersive helpers; album, artist and playlist details screens. |
 | **FrostedImmersiveActionButton** | Round Back/More controls with neutral or translucent artwork-colored background; scroll-direction visibility. | Album, artist and playlist detail headers in their respective screen files. |
 | **FrostedMorphingOverflowMenu** | More icon expands from its own anchor into a rounded menu surface; rows support destructive treatment. | `ui/components/MorphingMenu.kt`; detail-page More action. |
-| **FrostedModalSheet** | Arc-styled Material modal sheet with large top corners, custom reveal/blur treatment and content transition. | `ui/components/ArcModalBottomSheet.kt`; sheets throughout app. |
+| **FrostedModalSheet** | Implemented Material modal wrapper with 36dp top corners, 32×4dp handle, Arc panel reveal and measured content-size morph. | `ui/components/ArcModalBottomSheet.kt`; sheets throughout app. |
 | **FrostedCanvasArtwork** | Square-cropped video artwork played in a zooming texture surface and faded in when ready. | `ui/components/CanvasArtworkPlayer.kt`; now-playing artwork mode. |
 | **FrostedProgressIsland** | Compact global status pill that expands into details while preserving a connected surface and state transition. | `ui/components/GlobalProgressOverlay.kt`; global transfer/connection overlay. |
+
+## Collapsed mini-player contract
+
+`FrostedMiniPlayer` is implemented in `frosted-jelly/src/main/java/com/aeswox/frostedjelly/core/components/MiniPlayer.kt`. It remains reusable as a standalone collapsed row, but the bundled demo wraps it in `FrostedPlayerContainer` so row tap and upward drag open a real full-player destination.
+
+| Part | Implemented contract |
+| --- | --- |
+| Surface | 32dp corners, 24dp blur on API 34+ with Haze, 0.06 noise, no border and no shadow. |
+| Tint | White at 0.4 alpha in light mode; black at 0.7 alpha in dark mode (`0.4 + 0.3`, capped at 0.85). A sufficiently tinted fallback is used when blur is unavailable. |
+| Geometry | 24dp outer gutters, 76dp minimum row height, 16dp horizontal content padding, 48dp artwork with 16dp corners, 16dp artwork-to-text gap. The row grows for system font scaling. |
+| Content | One-line title and artist. Title uses Body Large with **Bold** as an exact Arc mini-player exception; artist uses Body Medium. Immersive mode changes both to white over 600ms. |
+| Immersive glass | Sampled artwork color blended 18% toward white; tint, alpha and text colors transition over 600ms. |
+| Actions | 22dp Play/Pause and Next glyphs inside 48×48dp targets, with Jelly press feedback and a visible focus fill. |
+| Dismissal | When used standalone, vertical drag follows the finger; more than 150px downward dismisses, otherwise the row springs back. A “Dismiss mini-player” accessibility action provides the same result without the gesture. Inside `FrostedPlayerContainer`, the container owns expansion/dismissal gestures and the row's independent swipe handler is disabled. |
+| Expansion | Optional `onExpand` adds Jelly press feedback, a Button role, an “Open Now Playing” accessible name and an “Expand player” accessibility action. Omit it when there is no destination. |
+| Semantics | Concise action labels and Button roles; artwork is decorative because the adjacent title and artist provide the equivalent text. |
+| Demo placement | Bottom offset is 90dp plus the system navigation inset while navigation is visible, and 24dp plus the inset otherwise. Visible chrome adds at least 80dp to scroll-content clearance and grows if font scaling makes the row taller. |
+
+Applicable mini-player states are resting, pressed, focused and playing/paused. Disabled, loading, error and success states are not part of this compact playback-row contract. Keep the row non-clickable when the product has no real expanded-player destination.
+
+## Full player container contract
+
+`FrostedPlayerContainer` is implemented in `frosted-jelly/src/main/java/com/aeswox/frostedjelly/core/components/PlayerContainer.kt`. It owns the underlying page, collapsed mini-player, full-player slot and their vertical gestures. The demo's `NowPlayingScreen.kt` supplies the Arc-style content; it is a UI demo, not a playback backend or timed-lyrics engine.
+
+| Part | Implemented contract |
+| --- | --- |
+| Expansion | Tap the collapsed row or drag upward. Release expands below 70% of the collapsed offset or on a sufficiently fast upward velocity. |
+| Collapse / dismissal | In the expanded player, a downward drag past 30% of the collapsed offset or a fast downward velocity collapses. While collapsed, dragging 40dp beyond the resting offset or a fast downward velocity dismisses and pauses demo playback. |
+| Geometry | The full-screen surface moves vertically from the collapsed offset to zero. Horizontal inset contracts from 24dp to zero; 32dp top corners blend away over the final 18% of travel and 28dp bottom corners close as expansion completes. |
+| Crossfade | Mini-player alpha is `(1 - fraction × 2.5)`; full-player alpha is the expansion fraction. Z-order switches at 0.5, and the collapsed row counter-translates upward by half the expansion travel. This is a container morph, not an artwork shared-element transform. |
+| Background blur | The underlying page receives a stationary Compose `RenderEffect` that grows from 0 to 12dp with expansion. The mini-player, full-screen artwork and controls remain sharp. Do not use live Haze for this morph. |
+| Full player content | Artwork-derived background/text palette, 80dp blurred cover atmosphere, sharp masked cover, title/artist, wavy seekbar, favorite, track options, Lyrics/Previous/Play-Pause/Next/Queue and a selectable demo queue. |
+| Placeholder boundary | Lyrics explicitly says timed lyrics are not included. Track options and queue selection update demo state; no real audio service, lyrics service or persistence backend is implied. |
+| States / access | Resting, pressed, focused, selected, playing/paused and expanded/collapsed are implemented. Back leaves Lyrics/Queue before collapsing the player. Minimum 48dp targets, visible focus and a “Collapse player” accessibility action are provided. |
+| Reduced motion | Reads the system animator duration scale. At a disabled/near-zero scale, positional springs and color/mode transitions snap or use near-zero durations while preserving state and legibility. |
+| Responsive layout | Portrait uses the Arc cover/title/control-card composition. Short screens and landscape switch to a compact two-column composition. Lyrics and queue scroll rather than shrink; large-text and TalkBack behavior still require physical-device verification. |
+
+## Content-adaptive modal sheet contract
+
+`FrostedModalSheet` is implemented in `frosted-jelly/src/main/java/com/aeswox/frostedjelly/core/components/ModalSheet.kt`. It accepts a nullable typed sheet state and its content. A non-null state opens the modal; changing to another non-null state morphs the content without dismissing it; null starts the hide animation.
+
+| Part | Implemented contract |
+| --- | --- |
+| Surface | Material `ModalBottomSheet`, `surface` container, 36dp top corners, black scrim at 0.4 alpha, 32×4dp handle with 16dp top and 8dp bottom spacing. Partially expanded state is skipped. |
+| Panel reveal | Content travels 93.5dp and fades with `CubicBezierEasing(0.22, 1, 0.36, 1)`: 400ms opening, 350ms closing. A 2dp exit blur resolves on entry and returns on exit. |
+| Content sizing | Content wraps naturally inside a maximum height of 75% of the screen. `AnimatedContent` measures each state; a 300ms fade and `SizeTransform` animate the sheet to the new content height. Do not replace this with a fixed height or manual height math. |
+| Overflow | Long or large-font content scrolls inside the capped area instead of shrinking or clipping. |
+| Option rows | Minimum 56dp row height, 24dp horizontal and 16dp vertical padding, 24dp custom glyph, 16dp icon-to-label gap, Jelly press and a persistent focus fill. Labels supply the accessible name; icons are decorative. |
+| Applicable states | Resting, pressed, focused, content-changing and dismissed. Disabled, loading, error and success are not part of the base modal wrapper. |
+
+### Demo track-options preview
+
+The Home playback card has a custom three-dot **Track options** button. It opens the full placeholder menu; **Add to playlist** changes to a shorter three-row playlist menu so the content-size animation is visible, and **Back to track options** restores the full menu. The menu uses only glyphs already copied into `HugeIcons`.
+
+This is a modal track-options/action sheet, not an expanded player. Other placeholder actions are intentionally inert in the demo and must not be presented as working product features. The full player opens independently from the mini-player through `FrostedPlayerContainer`.
 
 ## Controls and content patterns
 
@@ -59,7 +114,7 @@ The reference hex values describe the approved appearance. Implement the card wi
 | **FrostedArtworkSkeleton** | 120dp artwork placeholder with title/subtitle bars. | `ReusableComponents.kt`; grid loading states. |
 | **FrostedShimmer** | Diagonal low-contrast sweep over themed skeleton placeholders. | `AnimationUtils.kt`; album, artist, playlist and share loading views. |
 | **FrostedListeningTimeReadout** | Quiet-card period selector and staggered character-by-character time change. | `ListeningStatsScreen.kt`: `TotalListeningTimeCard` / `PopInText`; Listening Stats. |
-| **FrostedActivityChart** | Neutral capsule bars grow to represent period activity; horizontal scrolling when data is dense. | `ListeningStatsScreen.kt`: `TimelineActivitySection`; Listening Stats. |
+| **FrostedActivityChart** | Neutral capsule bars grow to represent period activity; horizontal scrolling when data is dense. Expose a text summary with each label and value. | `ListeningStatsScreen.kt`: `TimelineActivitySection`; Listening Stats. |
 | **FrostedArtistStatTile** | Circular artist image, name and listening time; refreshed row fades in with blur resolving away. | `ListeningStatsScreen.kt`: `TopArtistsSection`; Listening Stats. |
 | **FrostedGenreCard** | Paired information cards with mapped icons and cycling Material-role container colors. | `ListeningStatsScreen.kt`: `TopGenresSection`; Listening Stats. |
 | **FrostedLyricDisplay** | Playback-synchronized line and word reveal, active-line scale/glow and soft edge fades. | `ArcLyricEngine.kt`, `ArcNowPlayingScreen.kt`; Now Playing and Home hero playback state. |
@@ -73,9 +128,18 @@ The reference hex values describe the approved appearance. Implement the card wi
 | **FrostedCollectionScoreRing** | Large circular health indicator with a rounded 12dp stroke, neutral track, centered score and label. | `CollectionHealthScreen.kt`; Collection Health. |
 | **FrostedCollectionStoryCard** | Photo-led 300dp card with 24dp corners, top dismiss affordance and a bottom surface gradient behind copy/actions. | `CollectionGrowthScreen.kt`; New Releases, Complete Collection and Trending. |
 | **FrostedPersonalityCard** | Subtle tinted glass card with a personality-specific low-alpha gradient and border; locked state has an 8dp progress track. | `ListeningStatsScreen.kt`; Listening Personality in Listening Stats. |
-| **FrostedGenreSpotlight** | Large 28dp outlined panel, compact category chip, oversized title and capsule shuffle action. | `GenreHubScreen.kt`; genre detail. |
+| **FrostedGenreSpotlight** | Large 28dp outlined panel, optional category chip when it communicates real context, oversized title and capsule shuffle action. | `GenreHubScreen.kt`; genre detail. |
 | **FrostedAppIconChoice** | Preview row with softly tinted selected background, gradient border and small selected scale. | `AppIconScreen.kt`; app appearance settings. |
 | **FrostedUpdateDialog** | Centered rounded update card over a dim layer; card grows with state content. | `components/UpdaterCard.kt`; update prompt/download. |
+
+## Row, action and copy contracts
+
+- Use one leading text line, one icon column and one trailing edge per container. Center toolbar items on a shared line when their heights differ.
+- Fix alignment through container padding, row gaps or shared tokens. Do not compensate one item with a one-off margin.
+- Use an 8dp gap between an icon and its label inside a compact action. Similar controls in the same container use the same gap.
+- Name actions by their result or destination, such as “Show all albums” or “Read full bio.” Avoid “See all,” “Show more,” “Learn more” and “Submit” when a specific name is available.
+- Remove decorative eyebrows, numbering, fake status badges and repeated explanations. Keep labels, counts, track order and badges that communicate real state.
+- Copy cleanup must preserve visible form labels, accessible names, content descriptions, roles and state.
 
 ## Arc Music visual evidence
 

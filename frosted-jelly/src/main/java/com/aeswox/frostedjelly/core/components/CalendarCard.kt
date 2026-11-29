@@ -290,7 +290,7 @@ private fun CalendarDay(
             Text(
                 text = date.dayOfMonth.toString(),
                 style = MaterialTheme.typography.bodyMedium.copy(
-                    fontWeight = if (isSelected || isToday) FontWeight.SemiBold else FontWeight.Normal,
+                    fontWeight = if (isSelected || isToday) FontWeight.SemiBold else FontWeight.Medium,
                 ),
                 color = textColor,
             )

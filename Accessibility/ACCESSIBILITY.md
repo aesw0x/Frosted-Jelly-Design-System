@@ -16,7 +16,7 @@ Frosted Jelly keeps its soft surfaces, artwork color and tactile motion, while m
 - Preserve information when text grows: allow cards, rows, dialogs and bottom sheets to expand and scroll. Avoid shrinking text to preserve a fixed composition.
 - Use text and icon/shape cues in addition to semantic color. Warning, success, error, selected and locked states must remain understandable in grayscale and for color-vision differences.
 - Check foreground and control contrast over the final composited surface, including sampled artwork, scrims and glass. A blur or tint fallback must preserve the same readable contrast. Do not assume a translucent white/black tint guarantees contrast over every image.
-- Charts and score rings need a text summary or equivalent accessible value; do not expose chart meaning only through hue, bar height or animation.
+- Charts and score rings need a text summary or equivalent accessible value; include the labels and values, not only the chart type, range, hue, bar height or animation.
 
 ## Motion and effects
 
@@ -26,6 +26,7 @@ Frosted Jelly keeps its soft surfaces, artwork color and tactile motion, while m
 
 ## Content and custom controls
 
+- Copy cleanup must preserve visible form labels, accessible names, content descriptions, roles and state. Remove duplicate decorative text, not the information a screen reader needs.
 - Sliders expose a label, current value, range and increment/decrement actions; support keyboard and accessibility adjustment as well as dragging.
 - Play/pause, favorite, selection marks and navigation expose their current state, not only a changing glyph or color.
 - Lyrics, timed words, queue changes and progress updates should not cause excessive repeated announcements. Expose the currently meaningful line/state and let the user control reading position.
@@ -47,3 +48,9 @@ Compose supplies useful default semantics and minimum touch-target behavior for 
 ## Arc Music implementation notes
 
 Arc Music implements Frosted Jelly's Jelly press feedback and disables Material ripple and default overscroll in its shared theme. It also contains an experimental developer setting that overrides font scale. Treat that setting as an app-specific debug/testing affordance; the accessibility requirements above remain the system guidance.
+
+The bundled `FrostedMiniPlayer` gives Play/Pause and Next 48×48dp targets, exposes a visible focus fill and provides a “Dismiss mini-player” accessibility action as an alternative to swipe-down dismissal. Its artwork is decorative because the adjacent title and artist already provide the same information.
+
+`FrostedModalSheet` keeps modal focus and Back dismissal with Material 3. Track-option rows expose Button roles, use their visible labels as accessible names and provide a persistent focus fill; adjacent glyphs are decorative. Content can scroll inside the 75% height cap so large text remains readable. The demo still needs TalkBack, keyboard/D-pad and large-text verification on a physical device before shipping the flow.
+
+The demo mini-player expands through `FrostedPlayerContainer`. Its row exposes an “Open Now Playing” accessible name and an “Expand player” action; downward swipe and the existing “Dismiss mini-player” action remain available while collapsed. The full player exposes playback, seeking, favorite, lyrics, queue and track-options labels, selected states, 48dp minimum action targets and a “Collapse player” accessibility action. Back first leaves Lyrics or Queue, then collapses the player. Reduced-motion and large-text paths are implemented, but TalkBack, keyboard/D-pad, font-scaling and reduced-motion behavior still need on-device verification before shipping.

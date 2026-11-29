@@ -59,6 +59,8 @@ import com.aeswox.frostedjelly.core.motion.jelly
 import com.aeswox.frostedjelly.core.motion.jellyClick
 import com.aeswox.frostedjelly.core.motion.physicsBounceOverscroll
 import com.aeswox.frostedjelly.core.theme.FrostedRadius
+import com.aeswox.frostedjelly.core.theme.FrostedSize
+import com.aeswox.frostedjelly.core.theme.FrostedSpacing
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -179,7 +181,7 @@ internal fun LibraryDetailHeader(onClose: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = FrostedSpacing.md, vertical = 10.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -204,7 +206,7 @@ private fun ImmersiveHeaderButton(
 ) {
     Box(
         modifier = Modifier
-            .size(44.dp)
+            .size(FrostedSize.minimumTouchTarget)
             .clip(CircleShape)
             .background(Color.White.copy(alpha = 0.14f))
             .jellyClick(role = Role.Button, onClick = onClick),
@@ -230,8 +232,8 @@ internal fun LibraryDetailHeroContent(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 28.dp)
-            .padding(horizontal = 24.dp),
+            .padding(top = FrostedSpacing.xl)
+            .padding(horizontal = FrostedSpacing.pageGutter),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
@@ -245,10 +247,10 @@ internal fun LibraryDetailHeroContent(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(FrostedSpacing.md))
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(FrostedSpacing.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ImmersiveActionButton(
@@ -268,7 +270,7 @@ internal fun LibraryDetailHeroContent(
             if (kind == LibraryEntryKind.Artist) {
                 Box(
                     modifier = Modifier
-                        .size(56.dp)
+                        .size(FrostedSize.primaryActionHeight)
                         .clip(CircleShape)
                         .background(accentColor)
                         .jellyClick(role = Role.Button) { favorite = !favorite },
@@ -298,15 +300,15 @@ private fun ImmersiveActionButton(
     Button(
         onClick = onClick,
         modifier = modifier
-            .height(56.dp)
+            .height(FrostedSize.primaryActionHeight)
             .jelly(interactionSource, scaleDownTo = 0.96f),
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(FrostedRadius.medium),
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
             contentColor = Color.White,
         ),
         elevation = null,
-        contentPadding = PaddingValues(horizontal = 16.dp),
+        contentPadding = PaddingValues(horizontal = FrostedSpacing.md),
         interactionSource = interactionSource,
     ) {
         Icon(
@@ -315,10 +317,10 @@ private fun ImmersiveActionButton(
             tint = Color.White,
             modifier = Modifier.size(20.dp),
         )
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(FrostedSpacing.xs))
         Text(
             text = text,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
             color = Color.White,
         )
     }
@@ -334,9 +336,13 @@ internal fun LibraryDetailBody(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp),
+            .padding(horizontal = FrostedSpacing.pageGutter),
     ) {
-        Spacer(modifier = Modifier.height(if (kind == LibraryEntryKind.Artist) 36.dp else 52.dp))
+        Spacer(
+            modifier = Modifier.height(
+                if (kind == LibraryEntryKind.Artist) FrostedSpacing.xxl else FrostedSpacing.xxxl,
+            ),
+        )
         when (kind) {
             LibraryEntryKind.Album -> {
                 LibraryMetadata(
@@ -347,12 +353,12 @@ internal fun LibraryDetailBody(
                     tracks = tracks,
                     showArtist = false,
                 )
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(FrostedSpacing.pageGutter))
                 ImmersiveMoreAlbums(entry)
             }
             LibraryEntryKind.Artist -> {
                 ImmersiveArtistAlbums()
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(FrostedSpacing.md))
                 ImmersiveTrackCard(
                     tracks = tracks,
                     showArtist = false,
@@ -396,7 +402,6 @@ private fun LibraryMetadata(title: String, subtitle: String) {
             color = Color.White.copy(alpha = 0.7f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.jellyClick { },
         )
         Text(
             text = subtitle,
@@ -404,7 +409,7 @@ private fun LibraryMetadata(title: String, subtitle: String) {
             color = Color.White.copy(alpha = 0.6f),
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(FrostedSpacing.pageGutter))
     }
 }
 
@@ -427,14 +432,8 @@ private fun ImmersiveTrackCard(
                     stiffness = Spring.StiffnessLow,
                 ),
             )
-            .padding(vertical = 12.dp),
+            .padding(vertical = FrostedSpacing.sm),
     ) {
-        Text(
-            text = "TRACKS",
-            style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 2.sp),
-            color = Color.White.copy(alpha = 0.6f),
-            modifier = Modifier.padding(start = 72.dp, end = 24.dp, bottom = 16.dp),
-        )
         displayedTracks.forEachIndexed { index, track ->
             ImmersiveTrackRow(
                 number = index + 1,
@@ -448,15 +447,15 @@ private fun ImmersiveTrackCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .jellyClick { expanded = true }
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                    .padding(horizontal = FrostedSpacing.pageGutter, vertical = FrostedSpacing.md),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Show more",
+                    text = "Show all tracks",
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.White.copy(alpha = 0.6f),
                 )
-                Spacer(modifier = Modifier.width(4.dp))
+                Spacer(modifier = Modifier.width(FrostedSpacing.xs))
                 Icon(
                     imageVector = HugeIcons.ArrowLeft,
                     contentDescription = null,
@@ -481,17 +480,17 @@ private fun ImmersiveTrackRow(
         modifier = Modifier
             .fillMaxWidth()
             .jellyClick(onClick = onClick)
-            .padding(horizontal = 24.dp, vertical = 12.dp),
+            .padding(horizontal = FrostedSpacing.pageGutter, vertical = FrostedSpacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(modifier = Modifier.width(32.dp), contentAlignment = Alignment.Center) {
+        Box(modifier = Modifier.width(FrostedSpacing.xl), contentAlignment = Alignment.Center) {
             Text(
                 text = number.toString(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color.White.copy(alpha = 0.6f),
             )
         }
-        Spacer(modifier = Modifier.width(16.dp))
+        Spacer(modifier = Modifier.width(FrostedSpacing.md))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = track.title,
@@ -510,7 +509,7 @@ private fun ImmersiveTrackRow(
                 )
             }
         }
-        Spacer(modifier = Modifier.width(16.dp))
+        Spacer(modifier = Modifier.width(FrostedSpacing.md))
         Text(
             text = track.duration,
             style = MaterialTheme.typography.bodyMedium,
@@ -526,7 +525,7 @@ private fun ImmersiveMoreAlbums(current: LibraryEntry) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Bottom,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = "More by Mira Vale",
@@ -536,18 +535,18 @@ private fun ImmersiveMoreAlbums(current: LibraryEntry) {
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(FrostedSpacing.md))
             Text(
-                text = "See all",
+                text = "All albums",
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color.White.copy(alpha = 0.6f),
                 modifier = Modifier.jellyClick { },
             )
         }
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(FrostedSpacing.md))
         LazyRow(
             modifier = Modifier.physicsBounceOverscroll(isHorizontal = true),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(FrostedSpacing.md),
         ) {
             items(albums, key = { it.title }) { album ->
                 ImmersiveAlbumItem(album)
@@ -563,19 +562,19 @@ private fun ImmersiveArtistAlbums() {
             .fillMaxWidth()
             .clip(RoundedCornerShape(32.dp))
             .background(Color.White.copy(alpha = 0.08f))
-            .padding(vertical = 24.dp),
+            .padding(vertical = FrostedSpacing.pageGutter),
     ) {
         Text(
             text = "Albums",
             style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
             color = Color.White,
-            modifier = Modifier.padding(horizontal = 24.dp),
+            modifier = Modifier.padding(horizontal = FrostedSpacing.pageGutter),
         )
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(FrostedSpacing.md))
         LazyRow(
             modifier = Modifier.physicsBounceOverscroll(isHorizontal = true),
-            contentPadding = PaddingValues(horizontal = 24.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            contentPadding = PaddingValues(horizontal = FrostedSpacing.pageGutter),
+            horizontalArrangement = Arrangement.spacedBy(FrostedSpacing.md),
         ) {
             items(Albums.take(4), key = { it.title }) { album ->
                 ImmersiveAlbumItem(album)
@@ -595,7 +594,7 @@ private fun ImmersiveAlbumItem(album: LibraryEntry) {
             modifier = Modifier
                 .clip(RoundedCornerShape(32.dp))
                 .background(Color.White.copy(alpha = 0.12f))
-                .padding(8.dp),
+                .padding(FrostedSpacing.xs),
         ) {
             Image(
                 painter = painterResource(album.artwork),
@@ -607,14 +606,14 @@ private fun ImmersiveAlbumItem(album: LibraryEntry) {
                     .clip(RoundedCornerShape(20.dp)),
             )
         }
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(FrostedSpacing.sm))
         Text(
             text = album.title,
             style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
             color = Color.White,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 4.dp),
+            modifier = Modifier.padding(horizontal = FrostedSpacing.xxs),
         )
         Text(
             text = album.subtitle,
@@ -622,7 +621,7 @@ private fun ImmersiveAlbumItem(album: LibraryEntry) {
             color = Color.White.copy(alpha = 0.6f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 4.dp),
+            modifier = Modifier.padding(horizontal = FrostedSpacing.xxs),
         )
     }
 }
@@ -631,20 +630,19 @@ private fun ImmersiveAlbumItem(album: LibraryEntry) {
 private fun ImmersiveAboutSection(artistName: String) {
     var expanded by remember { mutableStateOf(false) }
     val bio = "$artistName makes patient, texture-led music built from felt piano, " +
-        "soft electronics, and small field recordings. This demo bio follows the same " +
-        "expandable pattern as the immersive artist screen."
+        "soft electronics, and small field recordings."
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 48.dp, bottom = 32.dp),
+            .padding(top = FrostedSpacing.xxxl, bottom = FrostedSpacing.xl),
     ) {
         Text(
             text = "About",
             style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
             color = Color.White,
         )
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(FrostedSpacing.md))
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -656,7 +654,7 @@ private fun ImmersiveAboutSection(artistName: String) {
                         stiffness = Spring.StiffnessLow,
                     ),
                 )
-                .padding(vertical = 12.dp),
+                .padding(vertical = FrostedSpacing.sm),
         ) {
             Text(
                 text = bio,
@@ -664,7 +662,7 @@ private fun ImmersiveAboutSection(artistName: String) {
                 color = Color.White.copy(alpha = 0.6f),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 12.dp),
+                    .padding(horizontal = FrostedSpacing.pageGutter, vertical = FrostedSpacing.sm),
                 maxLines = if (expanded) Int.MAX_VALUE else 5,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -673,15 +671,15 @@ private fun ImmersiveAboutSection(artistName: String) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .jellyClick { expanded = true }
-                        .padding(horizontal = 24.dp, vertical = 12.dp),
+                        .padding(horizontal = FrostedSpacing.pageGutter, vertical = FrostedSpacing.sm),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "Show more",
+                        text = "Read full bio",
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color.White.copy(alpha = 0.6f),
                     )
-                    Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(FrostedSpacing.xs))
                     Icon(
                         imageVector = HugeIcons.ArrowLeft,
                         contentDescription = null,

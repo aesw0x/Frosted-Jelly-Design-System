@@ -7,9 +7,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -24,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aeswox.frostedjelly.core.components.FrostedQuietCard
@@ -33,7 +37,10 @@ import com.aeswox.frostedjelly.core.theme.FrostedSpacing
 fun SettingsScreen(
     darkTheme: Boolean,
     onDarkModeChange: (Boolean) -> Unit,
+    extraBottomClearance: Dp = 0.dp,
 ) {
+    val navigationBottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -107,5 +114,10 @@ fun SettingsScreen(
             }
         }
         Spacer(modifier = Modifier.height(FrostedSpacing.pageGutter))
+        Spacer(
+            modifier = Modifier.height(
+                FrostedSpacing.bottomChromeClearance + navigationBottomInset + extraBottomClearance,
+            ),
+        )
     }
 }

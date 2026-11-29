@@ -27,7 +27,7 @@ Frosted Jelly gives teams a coherent way to build interfaces that feel soft, foc
 
 **Arc Music** is an example app built with Frosted Jelly. Explore the app to see the system applied across playback, artwork-led pages, navigation, search, stats, and more.
 
-Frosted Jelly also includes a reusable Android/Compose library and a bundled demo app. The library owns the tokens, theme, cards, glass treatment, and motion primitives; the app demonstrates them without burying reusable code in screen-specific implementations.
+Frosted Jelly also includes a reusable Android/Compose library and a bundled demo app. The library owns the tokens, theme, cards, navigation glass, collapsed mini-player, content-adaptive modal sheet and motion primitives; the app demonstrates them without burying reusable code in screen-specific implementations.
 
 > The `frosted-jelly` module is the reusable Compose library. The `app` module is the Frosted Jelly demo with application ID `com.aeswox.frostedjelly`.
 
@@ -62,6 +62,7 @@ Plan contrast, fallbacks, accessibility, and changing screen sizes as part of th
 
 | Guide | What you’ll find |
 | --- | --- |
+| [AI implementation rules](AGENTS.md) | Mandatory checklist for coding agents and AI-assisted UI work |
 | [Foundations](Foundations/FOUNDATIONS.md) | Color, typography, shape, glass, artwork atmosphere, and interaction foundations |
 | [Tokens](Tokens/TOKENS.md) | Reference values for palette, type, spacing, shape, effects, sizing, and motion |
 | [Components](Components/COMPONENTS.md) | Reusable visual contracts and component-state guidance |
@@ -80,6 +81,8 @@ Arc Music is a music player built with Frosted Jelly. Browse the source and app 
 
 ## Using Frosted Jelly
 
+AI assistants and coding agents must read [AGENTS.md](AGENTS.md) before generating or changing UI code. It consolidates the mandatory spacing, alignment, typography, copy, motion, surface and accessibility rules into a pre-delivery checklist.
+
 Start with the [foundations](Foundations/FOUNDATIONS.md), then use the [tokens](Tokens/TOKENS.md), [component contracts](Components/COMPONENTS.md), and [patterns](Patterns/README.md) together. Treat the documented values as shared defaults; adapt them only when the product, platform, or accessibility needs call for it, and keep the visual relationships intact.
 
 Frosted Jelly is implementation-agnostic as a visual language. The included `frosted-jelly` library provides an Android implementation using Jetpack Compose and Material 3; Arc Music demonstrates the same contracts in a full product.
@@ -87,6 +90,18 @@ Frosted Jelly is implementation-agnostic as a visual language. The included `fro
 ### Choose the card by its background
 
 Use `FrostedQuietCard` for every card placed directly on the plain light or dark page background. It uses a 32dp rounded shape, `surfaceContainer` at 55% alpha, no border, no shadow, and no blur. Reserve `FrostedGlassCard` for floating layers over artwork, lists, video, or other content that should remain visible through the surface. Keep text and controls in the foreground layer so they stay sharp.
+
+The bundled `FrostedMiniPlayer` uses specialized glass rather than `FrostedGlassCard`. The demo implements Arc’s collapsed row with functional Play/Pause, Next and downward dismissal. Row tap or an upward swipe opens the full-player demo through `FrostedPlayerContainer`, which adds the approved stationary 0→12dp Compose blur behind the sharp player.
+
+The Home playback card also demonstrates `FrostedModalSheet` with a track-options preview. Its content follows the menu height, and **Add to playlist** morphs the same sheet into a shorter menu over 300ms. These are modal actions, not a full-screen player; the remaining options are intentional placeholders.
+
+### Interface rule boundary
+
+Use the shared spacing scale for layout padding, gaps and spacers. Keep text lines, icon columns, trailing actions and toolbar centers aligned through container padding, gaps or tokens. Action names describe their result; headings and short captions stay concise. Remove decorative labels, numbering, badges and repeated explanations, but preserve real state, counts, order, visible form labels and accessible names.
+
+Frosted Jelly intentionally keeps its borderless quiet cards, artwork-derived gradients, ExtraBold display roles, Jelly springs, Activity Timeline intro and immersive hero morph. Cleanup rules must not flatten those approved choices into generic UI.
+
+Spacing, alignment and copy-cleanup guidance is adapted from [unslop-ui](https://github.com/felipebasurto/unslop-ui), licensed under MIT.
 
 ## Run the demo
 
@@ -96,7 +111,7 @@ From the repository root:
 ./gradlew :app:assembleDebug
 ```
 
-The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. The current Home demo follows the system light/dark setting and shows the exact page backgrounds and an Inter type specimen inside the default borderless quiet card. Both color schemes cover the current Home screen, both card components, typography, spacing, and motion primitives.
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. The current demo follows the system light/dark setting and shows the exact page backgrounds and an Inter type specimen inside the default borderless quiet card. Both color schemes cover the current screens, quiet cards, navigation glass, mini-player, full player, charts, calendar and motion primitives. `FrostedGlassCard` remains available in the library, while the demo's fixed navigation and playback layouts use their specialized implementations. The mini-player has functional Play/Pause, Next and downward dismissal; tapping or swiping upward opens the Arc-style full player with artwork-derived color, a sharp masked cover, seekbar, favorite, track options, a lyrics placeholder and a selectable demo queue. A stationary 12dp Compose blur progressively obscures the underlying page while the player expands; it is not live Haze blur.
 
 ## License
 

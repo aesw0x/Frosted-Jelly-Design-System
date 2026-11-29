@@ -45,6 +45,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.aeswox.frostedjelly.core.motion.physicsBounceOverscroll
+import com.aeswox.frostedjelly.core.theme.FrostedSpacing
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.collect
@@ -370,7 +371,7 @@ fun FrostedHeroMorphOverlay(
                             alpha = state.detailAlpha
                             translationY = state.detailOffsetY
                         }
-                        .padding(bottom = navBottomPadding + 28.dp),
+                        .padding(bottom = navBottomPadding + FrostedSpacing.xl),
                 ) {
                     detailContent()
                 }

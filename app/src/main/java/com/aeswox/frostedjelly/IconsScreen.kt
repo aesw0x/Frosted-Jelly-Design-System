@@ -5,9 +5,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -25,6 +28,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aeswox.frostedjelly.core.components.FrostedQuietCard
@@ -35,7 +39,8 @@ import com.aeswox.frostedjelly.core.motion.physicsBounceOverscroll
 import com.aeswox.frostedjelly.core.theme.FrostedSpacing
 
 @Composable
-fun IconsScreen() {
+fun IconsScreen(extraBottomClearance: Dp = 0.dp) {
+    val navigationBottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 104.dp),
         modifier = Modifier
@@ -47,29 +52,20 @@ fun IconsScreen() {
             start = FrostedSpacing.pageGutter,
             top = FrostedSpacing.pageGutter,
             end = FrostedSpacing.pageGutter,
-            bottom = 120.dp,
+            bottom = FrostedSpacing.bottomChromeClearance + navigationBottomInset + extraBottomClearance,
         ),
         horizontalArrangement = Arrangement.spacedBy(FrostedSpacing.md),
         verticalArrangement = Arrangement.spacedBy(FrostedSpacing.md),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(FrostedSpacing.xs),
-            ) {
-                Text(
-                    text = "Icons",
-                    style = MaterialTheme.typography.displaySmall.copy(
-                        fontSize = 34.sp,
-                        fontWeight = FontWeight.Bold,
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = "Hugeicons + Lucide",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Text(
+                text = "Icons",
+                style = MaterialTheme.typography.displaySmall.copy(
+                    fontSize = 34.sp,
+                    fontWeight = FontWeight.Bold,
+                ),
+                color = MaterialTheme.colorScheme.onSurface,
+            )
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
             IconSectionTitle("HUGEICONS")
@@ -92,7 +88,6 @@ private fun IconSectionTitle(text: String) {
         text = text,
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = FrostedSpacing.md),
     )
 }
 
