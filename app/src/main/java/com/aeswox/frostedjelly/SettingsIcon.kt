@@ -1,8 +1,6 @@
 package com.aeswox.frostedjelly
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -17,9 +15,7 @@ fun SettingsIconButton(
 ) {
     IconButton(
         onClick = onClick,
-        modifier = modifier
-            .statusBarsPadding()
-            .padding(horizontal = 12.dp, vertical = 12.dp),
+        modifier = modifier,
     ) {
         Icon(
             imageVector = ArcSettingsIcon,

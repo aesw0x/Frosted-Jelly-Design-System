@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -78,10 +79,21 @@ fun HomeScreen(onOpenSettings: () -> Unit) {
                 .physicsBounceOverscroll()
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(FrostedSpacing.pageGutter),
+                .statusBarsPadding()
+                .padding(horizontal = FrostedSpacing.pageGutter),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SettingsIconButton(onClick = onOpenSettings)
+            }
+
+            Spacer(modifier = Modifier.height(FrostedSpacing.sm))
+
             FrostedQuietCard(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -201,11 +213,8 @@ fun HomeScreen(onOpenSettings: () -> Unit) {
                     .fillMaxWidth()
                     .widthIn(max = 520.dp),
             )
-        }
 
-        SettingsIconButton(
-            onClick = onOpenSettings,
-            modifier = Modifier.align(Alignment.TopEnd),
-        )
+            Spacer(modifier = Modifier.height(FrostedSpacing.pageGutter))
+        }
     }
 }
