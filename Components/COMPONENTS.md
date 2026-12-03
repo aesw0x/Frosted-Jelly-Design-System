@@ -1,6 +1,6 @@
 # Frosted Jelly component catalog
 
-Names in the first column are **design-system names** for future reuse. They are not claims that Arc Music already exposes composables with those exact names. The bundled `frosted-jelly` Compose library implements `FrostedQuietCard`, `FrostedGlassCard`, `FrostedBottomNavigation`, `FrostedMiniPlayer`, `FrostedPlayerContainer`, `FrostedModalSheet`, the chart/calendar components and the immersive hero morph; the final column maps each recipe to the existing Arc Music implementation. The demo uses the specialized navigation and playback components rather than placing `FrostedGlassCard` around their fixed layouts.
+Names in the first column are **design-system names** for future reuse. They are not claims that Arc Music already exposes composables with those exact names. The bundled `frosted-jelly` Compose library implements `FrostedQuietCard`, `FrostedGlassCard`, `FrostedBottomNavigation`, `FrostedMiniPlayer`, `FrostedPlayerContainer`, `FrostedModalSheet`, `FrostedMorphingOverflowMenu`, `FrostedMagneticSlider`, the chart/calendar components and the immersive hero morph; the final column maps each recipe to the existing Arc Music implementation. The demo uses the specialized navigation and playback components rather than placing `FrostedGlassCard` around their fixed layouts.
 
 ## Card selection rule
 
@@ -37,10 +37,45 @@ The reference hex values describe the approved appearance. Implement the card wi
 | **FrostedHomeFeatureCard** | 1.3:1 full-image pager; 36dp corners; 16dp shadow; bottom text/scrim; suggestion metadata or now-playing lyrics. | `MainActivity.kt`: `HeroSection`; Home screen. |
 | **FrostedImmersiveArtworkHeader** | Square full-bleed cover/photo, palette-tinted background, parallax/fade, overlaid title and actions, collapse snap. Not a separate raised card. | `ReusableComponents.kt`: immersive helpers; album, artist and playlist details screens. |
 | **FrostedImmersiveActionButton** | Round Back/More controls with neutral or translucent artwork-colored background; scroll-direction visibility. | Album, artist and playlist detail headers in their respective screen files. |
-| **FrostedMorphingOverflowMenu** | More icon expands from its own anchor into a rounded menu surface; rows support destructive treatment. | `ui/components/MorphingMenu.kt`; detail-page More action. |
+| **FrostedMorphingOverflowMenu** | Implemented anchor-to-panel morph with a vertical three-dot trigger, Arc-style rows, outside/back dismissal and scrollable overflow. | `ui/components/MorphingMenu.kt`; reusable implementation in `frosted-jelly/.../components/MorphingOverflowMenu.kt`; demo Library detail header. |
 | **FrostedModalSheet** | Implemented Material modal wrapper with 36dp top corners, 32×4dp handle, Arc panel reveal and measured content-size morph. | `ui/components/ArcModalBottomSheet.kt`; sheets throughout app. |
 | **FrostedCanvasArtwork** | Square-cropped video artwork played in a zooming texture surface and faded in when ready. | `ui/components/CanvasArtworkPlayer.kt`; now-playing artwork mode. |
 | **FrostedProgressIsland** | Compact global status pill that expands into details while preserving a connected surface and state transition. | `ui/components/GlobalProgressOverlay.kt`; global transfer/connection overlay. |
+
+## Morphing overflow menu contract
+
+`FrostedMorphingOverflowMenu` is implemented in `frosted-jelly/src/main/java/com/aeswox/frostedjelly/core/components/MorphingOverflowMenu.kt`. It is a focusable popup, not a modal action sheet: use it for a small set of actions anchored to a toolbar or header button.
+
+| Part | Implemented contract |
+| --- | --- |
+| Trigger | 48×48dp circle with the same translucent white 14% fill as the immersive Back button, a sharp 22dp vertical three-dot glyph, Jelly press and an Expanded/Collapsed state description. An empty item list does not open. |
+| Surface | The same 48dp circle expands to 183dp wide with height derived from row count. Three standard rows produce the reference 172dp height, capped at 75% of screen height. Corners morph from 24dp to 20dp; there is no blur or horizontal slide. |
+| Standard theme | Closed `surfaceContainerHigh` at 55% alpha; open `surfaceContainerHigh`, `outlineVariant` at 35% alpha and up to 12dp elevation. |
+| Immersive theme | Closed white at 14% alpha; open artwork-derived accent surface, white border at 25% alpha and white content. Destructive rows use a light error tint. |
+| Motion | Opening uses a `0.76` damping-ratio spring at `StiffnessMediumLow`; closing uses `1.0` at the same stiffness. Rows fade in after 45% progress with a 10dp rise. Reduced motion snaps between states. |
+| Rows | Minimum 48dp height, 20dp corners, 20dp glyph, 14dp icon-to-label gap, 16dp horizontal padding and Body Large Medium labels. Icons are decorative because the label supplies the accessible name. |
+| Dismissal | Outside tap, system back and item selection close the menu. Item callbacks run after the close animation. |
+| Overflow / large text | Height is derived from row count and capped at 75% of screen height. Long or large-font rows scroll inside the menu instead of clipping or shrinking. |
+| Applicable states | Resting, pressed, focused, open and closed. Disabled, loading, error and success are not part of the base menu; destructive is an item treatment, not a separate state. |
+| Reduced motion | Reads the system animator duration scale and snaps open/closed while preserving focus, labels and actions. |
+| Demo placement | Library album, artist and playlist detail headers expose Play, Shuffle and Save/Saved. These update real demo playback or favorite state rather than acting as dead controls. |
+
+## Magnetic slider contract
+
+`FrostedMagneticSlider` is implemented in `frosted-jelly/src/main/java/com/aeswox/frostedjelly/core/components/MagneticSlider.kt`. It is a controlled discrete slider: the parent owns the selected stop and receives the new index when a drag, key press or accessibility adjustment completes.
+
+| Part | Implemented contract |
+| --- | --- |
+| Geometry | 22.4dp capsule track and thumb inside a 48dp minimum touch target. The thumb center defines the travel endpoints, so the visible control remains aligned at Off and Max. |
+| Step indicators | Subtle 2dp-radius dots mark every stop at 35% alpha. Markers behind the thumb use the track color; remaining markers use the fill color so they stay readable across both halves of the track. |
+| Stops | Ordered text labels supplied by the caller; at least two stops are required. The demo uses Off, Low, Medium, High and Max, with Medium selected initially. |
+| Interaction | Pressing the track moves the thumb directly to the pointer. Dragging follows the finger without intermediate snap points; release chooses the nearest stop. |
+| Color | `surfaceContainerHighest` track, `onSurface` fill clipped to the thumb center, and `surface` thumb with a 2dp shadow. The fill is hidden at the minimum stop. |
+| Motion | Held thumb scales to 1.06 over 180ms with `CubicBezierEasing(0.22, 1, 0.36, 1)`. Release snaps over 380ms with `CubicBezierEasing(0.34, 1.45, 0.64, 1)` for a small magnetic overshoot. |
+| Focus / accessibility | Visible focus ring, slider range and step semantics, current stop as the state description, `setProgress`, and arrow/D-pad key adjustment. The 48dp target remains larger than the visible thumb. |
+| Reduced motion | Reads the system animator duration scale. Held scale and snap travel are removed while the selected value, focus and actions remain available. |
+| Applicable states | Resting, dragging, focused and each discrete selected value. Disabled, loading, error and success are not part of the base component. |
+| Demo placement | Settings → Appearance shows a separate quiet card labeled “Demo only.” It previews the control and does not change a real preference. |
 
 ## Collapsed mini-player contract
 
@@ -63,7 +98,7 @@ Applicable mini-player states are resting, pressed, focused and playing/paused. 
 
 ## Full player container contract
 
-`FrostedPlayerContainer` is implemented in `frosted-jelly/src/main/java/com/aeswox/frostedjelly/core/components/PlayerContainer.kt`. It owns the underlying page, collapsed mini-player, full-player slot and their vertical gestures. The demo's `NowPlayingScreen.kt` supplies the Arc-style content; it is a UI demo, not a playback backend or timed-lyrics engine.
+`FrostedPlayerContainer` is implemented in `frosted-jelly/src/main/java/com/aeswox/frostedjelly/core/components/PlayerContainer.kt`. It owns the underlying page, collapsed mini-player, full-player slot and their vertical gestures. The demo's `NowPlayingScreen.kt` supplies the Arc-style content; it is a UI demo, not a playback backend or lyric catalog.
 
 | Part | Implemented contract |
 | --- | --- |
@@ -72,10 +107,10 @@ Applicable mini-player states are resting, pressed, focused and playing/paused. 
 | Geometry | The full-screen surface moves vertically from the collapsed offset to zero. Horizontal inset contracts from 24dp to zero; 32dp top corners blend away over the final 18% of travel and 28dp bottom corners close as expansion completes. |
 | Crossfade | Mini-player alpha is `(1 - fraction × 2.5)`; full-player alpha is the expansion fraction. Z-order switches at 0.5, and the collapsed row counter-translates upward by half the expansion travel. This is a container morph, not an artwork shared-element transform. |
 | Background blur | The underlying page receives a stationary Compose `RenderEffect` that grows from 0 to 12dp with expansion. The mini-player, full-screen artwork and controls remain sharp. Do not use live Haze for this morph. |
-| Full player content | Artwork-derived background/text palette, 80dp blurred cover atmosphere, sharp masked cover, title/artist, wavy seekbar, favorite, track options, Lyrics/Previous/Play-Pause/Next/Queue and a selectable demo queue. |
-| Placeholder boundary | Lyrics explicitly says timed lyrics are not included. Track options and queue selection update demo state; no real audio service, lyrics service or persistence backend is implied. |
+| Full player content | Artwork-derived background/text palette, 80dp blurred cover atmosphere, sharp masked cover, title/artist, wavy seekbar, favorite, track options, word-synced demo lyrics, Lyrics/Previous/Play-Pause/Next/Queue and a selectable demo queue. |
+| Placeholder boundary | Lyrics use original demo lines with word timings and are visibly labeled “Demo lyrics.” Track options and queue selection update demo state; no real audio service, lyric catalog or persistence backend is implied. |
 | States / access | Resting, pressed, focused, selected, playing/paused and expanded/collapsed are implemented. Back leaves Lyrics/Queue before collapsing the player. Minimum 48dp targets, visible focus and a “Collapse player” accessibility action are provided. |
-| Reduced motion | Reads the system animator duration scale. At a disabled/near-zero scale, positional springs and color/mode transitions snap or use near-zero durations while preserving state and legibility. |
+| Reduced motion | Reads the system animator duration scale. At a disabled/near-zero scale, positional springs and color/mode transitions snap or use near-zero durations. Lyric word lift, held-letter growth, glow and animated auto-scroll are removed, and the controls card snaps without its scale dip while preserving state and legibility. |
 | Responsive layout | Portrait uses the Arc cover/title/control-card composition. Short screens and landscape switch to a compact two-column composition. Lyrics and queue scroll rather than shrink; large-text and TalkBack behavior still require physical-device verification. |
 
 ## Content-adaptive modal sheet contract
@@ -106,6 +141,7 @@ This is a modal track-options/action sheet, not an expanded player. Other placeh
 | **FrostedArtworkTile** | Cropped square artwork with rounded corners and jelly tap response. | Home artwork lists and album/artist recommendation rows. |
 | **FrostedTrackRow** | Compact track information row, optional cover/number/quality state and immersive colors. | Album, artist, playlist track lists. |
 | **FrostedMediaSlider** | Canvas-drawn capsule track, custom thumb and direct pointer interaction; horizontal and vertical variants. | `ui/components/CustomHorizontalSlider.kt`, `CustomVerticalSlider.kt`; player, settings/equalizer surfaces. |
+| **FrostedMagneticSlider** | Implemented discrete capsule slider with a 22.4dp track/thumb, subtle stop indicators, direct dragging, nearest-stop magnetic snap, held thumb scale, clipped fill and explicit slider semantics. | `frosted-jelly/.../components/MagneticSlider.kt`; demo Settings Appearance card. |
 | **FrostedPlayPauseGlyph** | Canvas/path morph between play and pause forms. | `ui/components/PlayPauseMorphIcon.kt`; playback controls where selected. |
 | **FrostedFavoriteControl** | Heart icon with color change, glyph crossfade and small anticipatory pop. | `ui/components/FavoriteHeartIcon.kt`; artist/album favorites. |
 | **FrostedSelectionMark** | Circular animated checkbox with fill, border and check transition. | `AnimationUtils.kt`; multi-select list interactions. |

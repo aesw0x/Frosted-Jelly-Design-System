@@ -23,6 +23,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.aeswox.frostedjelly.core.components.FrostedMagneticSlider
 import com.aeswox.frostedjelly.core.components.FrostedQuietCard
 import com.aeswox.frostedjelly.core.theme.FrostedSpacing
 
@@ -40,6 +45,7 @@ fun SettingsScreen(
     extraBottomClearance: Dp = 0.dp,
 ) {
     val navigationBottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    var magneticSliderValue by rememberSaveable { mutableIntStateOf(2) }
 
     Column(
         modifier = Modifier
@@ -113,6 +119,41 @@ fun SettingsScreen(
                 )
             }
         }
+        Spacer(modifier = Modifier.height(FrostedSpacing.md))
+        FrostedQuietCard(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(FrostedSpacing.md),
+            ) {
+                Text(
+                    text = "Magnetic slider",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = MagneticSliderStops[magneticSliderValue],
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Text(
+                text = "Demo only",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = FrostedSpacing.xxs),
+            )
+            FrostedMagneticSlider(
+                value = magneticSliderValue,
+                onValueChange = { magneticSliderValue = it },
+                stops = MagneticSliderStops,
+                contentDescription = "Magnetic slider demo",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = FrostedSpacing.md),
+            )
+        }
         Spacer(modifier = Modifier.height(FrostedSpacing.pageGutter))
         Spacer(
             modifier = Modifier.height(
@@ -121,3 +162,5 @@ fun SettingsScreen(
         )
     }
 }
+
+private val MagneticSliderStops = listOf("Off", "Low", "Medium", "High", "Max")

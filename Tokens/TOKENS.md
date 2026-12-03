@@ -81,6 +81,7 @@ The rendering paths and fallbacks are specified in [Platform guidance](../Platfo
 | `FrostedMiniPlayer` | 76dp minimum glass row; 32dp corners; 48dp artwork; 22dp glyphs in 48dp targets; 150px standalone swipe-dismiss threshold. |
 | `FrostedModalSheet` | 36dp top corners; 32×4dp handle; content wraps up to 75% of screen height; 93.5dp reveal travel; 300ms content-size morph. |
 | `FrostedQuietCard` | Required default for cards on plain page backgrounds: 32dp corners; `surfaceContainer` at 55% alpha; no blur, border, or shadow. |
+| `FrostedMagneticSlider` | 22.4dp track/thumb in a 48dp target; subtle 2dp-radius stop dots at 35% alpha; 1.06 held thumb scale; 180ms grab and 380ms magnetic snap. |
 | `FrostedListeningTimeReadout` | 180dp quiet pager card. |
 | `FrostedActivityChart` | 256dp quiet card. |
 | `FrostedCollectionScoreRing` | 240dp ring, 12dp rounded stroke, 64sp score. |
@@ -119,6 +120,9 @@ See the [component catalog](../Components/COMPONENTS.md) and [layout patterns](.
 | `motion.stats.characterStagger` | 40ms between characters; 350ms duration. |
 | `motion.stats.chartGrow` | 1000ms. |
 | `motion.skeleton.sweep` | 1200ms shared shimmer; Collection Growth uses its own 1000ms sweep. |
+| `motion.slider.magnetic.grab` | 180ms; `cubic-bezier(0.22, 1, 0.36, 1)`. |
+| `motion.slider.magnetic.grabScale` | 1.06 while the thumb is held. |
+| `motion.slider.magnetic.snap` | 380ms; `cubic-bezier(0.34, 1.45, 0.64, 1)`. |
 
 The full choreography and named transitions live in the [motion catalog](../Motion/MOTION.md).
 

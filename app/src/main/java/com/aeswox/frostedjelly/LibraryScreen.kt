@@ -155,9 +155,12 @@ private data class LibraryHeroSession(
 fun LibraryScreen(
     onDetailsVisibilityChanged: (Boolean) -> Unit = {},
     onImmersiveColorChanged: (Color?) -> Unit = {},
+    onPlay: () -> Unit = {},
+    onShuffle: () -> Unit = {},
     extraBottomClearance: Dp = 0.dp,
 ) {
     var expandedSections by rememberSaveable { mutableStateOf(emptySet<String>()) }
+    var favoriteEntries by rememberSaveable { mutableStateOf(emptySet<String>()) }
     var activeHero by remember { mutableStateOf<LibraryHeroSession?>(null) }
     var closingHeroes by remember { mutableStateOf(emptyList<LibraryHeroSession>()) }
     var nextSessionId by remember { mutableLongStateOf(1L) }
@@ -201,6 +204,14 @@ fun LibraryScreen(
             expandedSections - title
         } else {
             expandedSections + title
+        }
+    }
+
+    fun toggleFavorite(entry: LibraryEntry) {
+        favoriteEntries = if (entry.title in favoriteEntries) {
+            favoriteEntries - entry.title
+        } else {
+            favoriteEntries + entry.title
         }
     }
 
@@ -372,7 +383,16 @@ fun LibraryScreen(
                     detailContent = {
                         LibraryDetailBody(selection.kind, selection.entry)
                     },
-                    header = { onClose -> LibraryDetailHeader(onClose) },
+                    header = { onClose ->
+                        LibraryDetailHeader(
+                            onClose = onClose,
+                            accentColor = immersiveColor,
+                            isFavorite = selection.entry.title in favoriteEntries,
+                            onToggleFavorite = { toggleFavorite(selection.entry) },
+                            onPlay = onPlay,
+                            onShuffle = onShuffle,
+                        )
+                    },
                     onBeginDismiss = { beginDismiss(session.sessionId) },
                     onReopenFromClosing = { reopenClosing(session.sessionId) },
                     onFinishDismiss = { finishDismiss(session.sessionId) },

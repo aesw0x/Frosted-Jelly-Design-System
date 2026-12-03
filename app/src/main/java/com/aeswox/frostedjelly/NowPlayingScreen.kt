@@ -48,16 +48,15 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -65,6 +64,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.onFocusChanged
@@ -78,7 +78,10 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -102,7 +105,11 @@ import com.aeswox.frostedjelly.core.theme.FrostedSpacing
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlin.math.PI
 import kotlin.math.min
+import kotlin.math.pow
+import kotlin.math.roundToInt
+import kotlin.math.sin
 
 private enum class NowPlayingMode { Normal, Lyrics, Queue }
 
@@ -188,6 +195,7 @@ internal fun NowPlayingScreen(
         label = "nowPlayingTopWash",
     )
     var controlsVisible by remember { mutableStateOf(true) }
+    var controlsHeightPx by remember { mutableIntStateOf(0) }
     LaunchedEffect(mode) {
         controlsVisible = true
     }
@@ -197,8 +205,9 @@ internal fun NowPlayingScreen(
             controlsVisible = false
         }
     }
+    val controlsExpanded = mode == NowPlayingMode.Normal || controlsVisible
     val controlsProgress by animateFloatAsState(
-        targetValue = if (controlsVisible) 1f else 0f,
+        targetValue = if (controlsExpanded) 1f else 0f,
         animationSpec = if (reducedMotion) {
             snap()
         } else {
@@ -206,11 +215,13 @@ internal fun NowPlayingScreen(
         },
         label = "nowPlayingControlsProgress",
     )
+    val controlsLate = ((controlsProgress - 0.6f) / 0.4f).coerceIn(0f, 1f)
+    val controlsSwell = sin(PI * controlsProgress.toDouble().pow(1.5)).toFloat()
+    val controlsScale = if (reducedMotion) 1f else 1f - 0.035f * controlsSwell
     val controlsBottom = 16.dp + 16.dp * controlsProgress
     val controlsCorner = 100.dp - 68.dp * controlsProgress
     val controlsTopPadding = 12.dp + 20.dp * controlsProgress
     val controlsBottomPadding = 12.dp + 14.dp * controlsProgress
-    val controlsScale = 1f - 0.035f * (1f - controlsProgress)
     val activePlatter = if (darkTheme) Color.White else Color(0xFF181818)
 
     LaunchedEffect(isExpanded) {
@@ -416,12 +427,19 @@ internal fun NowPlayingScreen(
                     }
                 }
 
-                NowPlayingMode.Lyrics -> LyricsPlaceholder(
+                NowPlayingMode.Lyrics -> DemoLyricsPanel(
                     title = title,
                     artist = artist,
+                    artwork = artwork,
+                    positionMs = positionMs,
+                    isPlaying = isPlaying,
                     textColor = textColor,
-                    backgroundColor = backgroundColor,
+                    controlsHeightPx = controlsHeightPx,
+                    controlsVisible = controlsVisible,
                     reducedMotion = reducedMotion,
+                    onSeek = onSeek,
+                    onRevealControls = { controlsVisible = true },
+                    onHideControls = { controlsVisible = false },
                 )
 
                 NowPlayingMode.Queue -> QueuePlaceholder(
@@ -454,9 +472,12 @@ internal fun NowPlayingScreen(
                 isFavorite = isFavorite,
                 positionMs = positionMs,
                 durationMs = durationMs,
+                progress = controlsProgress,
+                upperAlpha = controlsLate,
                 cornerRadius = controlsCorner,
                 topPadding = controlsTopPadding,
                 bottomPadding = controlsBottomPadding,
+                controlsExpanded = controlsExpanded,
                 mode = mode,
                 activePlatter = activePlatter,
                 onTogglePlayback = onTogglePlayback,
@@ -467,6 +488,7 @@ internal fun NowPlayingScreen(
                 onOpenLyrics = openLyrics,
                 onOpenQueue = { mode = NowPlayingMode.Queue },
                 onOpenTrackOptions = onOpenTrackOptions,
+                onRevealControls = { controlsVisible = true },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
@@ -476,6 +498,7 @@ internal fun NowPlayingScreen(
                         end = FrostedSpacing.pageGutter,
                         bottom = controlsBottom,
                     )
+                    .onSizeChanged { controlsHeightPx = it.height }
                     .graphicsLayer {
                         scaleX = controlsScale
                         scaleY = controlsScale
@@ -693,9 +716,13 @@ private fun NowPlayingControlsCard(
     isFavorite: Boolean,
     positionMs: Long,
     durationMs: Long,
+    modifier: Modifier = Modifier,
+    progress: Float = 1f,
+    upperAlpha: Float = 1f,
     cornerRadius: Dp,
     topPadding: Dp,
     bottomPadding: Dp,
+    controlsExpanded: Boolean = true,
     mode: NowPlayingMode,
     activePlatter: Color,
     onTogglePlayback: () -> Unit,
@@ -706,13 +733,21 @@ private fun NowPlayingControlsCard(
     onOpenLyrics: () -> Unit,
     onOpenQueue: () -> Unit,
     onOpenTrackOptions: () -> Unit,
-    modifier: Modifier = Modifier,
+    onRevealControls: () -> Unit = {},
 ) {
     val shape = RoundedCornerShape(cornerRadius)
+    val interactionSource = remember { MutableInteractionSource() }
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = {
+                    if (!controlsExpanded) onRevealControls()
+                },
+            )
             .background(textColor.copy(alpha = 0.08f))
             .border(1.dp, textColor.copy(alpha = 0.12f), shape)
             .padding(
@@ -722,45 +757,65 @@ private fun NowPlayingControlsCard(
                 bottom = bottomPadding,
             ),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .graphicsLayer { alpha = upperAlpha }
+                .layout { measurable, constraints ->
+                    val placeable = measurable.measure(constraints)
+                    val height = (placeable.height * progress).roundToInt()
+                    layout(placeable.width, height) {
+                        placeable.placeRelative(0, height - placeable.height)
+                    }
+                }
+                .clipToBounds(),
         ) {
-            NowPlayingAction(
-                contentDescription = if (isFavorite) "Remove from favorites" else "Add to favorites",
-                onClick = onToggleFavorite,
-                isSelected = isFavorite,
-                tint = if (isFavorite) MaterialTheme.colorScheme.error else textColor.copy(alpha = 0.75f),
-            ) {
-                Icon(
-                    imageVector = if (isFavorite) HugeIcons.HeartFilled else HugeIcons.Heart,
-                    contentDescription = null,
-                    tint = if (isFavorite) MaterialTheme.colorScheme.error else textColor.copy(alpha = 0.75f),
-                    modifier = Modifier.size(20.dp),
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    NowPlayingAction(
+                        contentDescription = if (isFavorite) "Remove from favorites" else "Add to favorites",
+                        onClick = onToggleFavorite,
+                        isSelected = isFavorite,
+                        tint = if (isFavorite) MaterialTheme.colorScheme.error else textColor.copy(alpha = 0.75f),
+                    ) {
+                        Icon(
+                            imageVector = if (isFavorite) HugeIcons.HeartFilled else HugeIcons.Heart,
+                            contentDescription = null,
+                            tint = if (isFavorite) MaterialTheme.colorScheme.error else textColor.copy(alpha = 0.75f),
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                    Spacer(modifier = Modifier.weight(1f))
+                    NowPlayingAction(
+                        contentDescription = "Track options",
+                        onClick = onOpenTrackOptions,
+                        tint = textColor.copy(alpha = 0.75f),
+                    ) {
+                        Icon(
+                            imageVector = HugeIcons.MoreHoriz,
+                            contentDescription = null,
+                            tint = textColor.copy(alpha = 0.75f),
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                FrostedWavySeekbar(
+                    positionMs = positionMs,
+                    durationMs = durationMs,
+                    isPlaying = isPlaying,
+                    onSeek = onSeek,
+                    color = textColor,
                 )
-            }
-            Spacer(modifier = Modifier.weight(1f))
-            NowPlayingAction(
-                contentDescription = "Track options",
-                onClick = onOpenTrackOptions,
-                tint = textColor.copy(alpha = 0.75f),
-            ) {
-                Icon(
-                    imageVector = HugeIcons.MoreHoriz,
-                    contentDescription = null,
-                    tint = textColor.copy(alpha = 0.75f),
-                    modifier = Modifier.size(20.dp),
-                )
+
+                Spacer(modifier = Modifier.height(FrostedSpacing.md))
             }
         }
-
-        FrostedWavySeekbar(
-            positionMs = positionMs,
-            durationMs = durationMs,
-            isPlaying = isPlaying,
-            onSeek = onSeek,
-            color = textColor,
-        )
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -881,61 +936,114 @@ private fun NowPlayingAction(
 }
 
 @Composable
-private fun LyricsPlaceholder(
+private fun DemoLyricsPanel(
     title: String,
     artist: String,
+    @DrawableRes artwork: Int,
+    positionMs: Long,
+    isPlaying: Boolean,
     textColor: Color,
-    backgroundColor: Color,
+    controlsHeightPx: Int,
+    controlsVisible: Boolean,
     reducedMotion: Boolean,
+    onSeek: (Long) -> Unit,
+    onRevealControls: () -> Unit,
+    onHideControls: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .statusBarsPadding()
-            .padding(
-                start = FrostedSpacing.pageGutter,
-                end = FrostedSpacing.pageGutter,
-                top = 80.dp,
-                bottom = FrostedSpacing.pageGutter,
-            ),
-    ) {
-        Text(
-            text = "Lyrics",
-            style = MaterialTheme.typography.headlineLarge,
-            color = textColor,
+    val density = LocalDensity.current
+    val fadeHeightPx = with(density) { 140.dp.toPx() }
+    val controlsFadeTop = controlsHeightPx.toFloat() + fadeHeightPx
+    val controlsFadeBottom = controlsHeightPx.toFloat()
+    val topFadeStartPx = with(density) { 136.dp.toPx() }
+    val topFadeEndPx = with(density) { 176.dp.toPx() }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        ArcLyricsPanel(
+            lines = DemoLyrics,
+            positionMs = positionMs,
+            isPlaying = isPlaying,
+            textColor = textColor,
+            onSeekToLine = onSeek,
+            controlsOpen = controlsVisible,
+            onRevealControls = onRevealControls,
+            onHideControls = onHideControls,
+            reducedMotion = reducedMotion,
+            topPadding = 180.dp,
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                .drawWithContent {
+                    drawContent()
+                    drawRect(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(Color.Transparent, Color.Black),
+                            startY = topFadeStartPx,
+                            endY = topFadeEndPx,
+                        ),
+                        blendMode = BlendMode.DstIn,
+                    )
+                    if (controlsFadeTop > 0f) {
+                        drawRect(
+                            brush = Brush.verticalGradient(
+                                colors = listOf(Color.Black, Color.Transparent),
+                                startY = size.height - controlsFadeTop,
+                                endY = size.height - controlsFadeBottom,
+                            ),
+                            blendMode = BlendMode.DstIn,
+                        )
+                    }
+                },
         )
-        Text(
-            text = "$title · $artist",
-            style = MaterialTheme.typography.titleMedium,
-            color = textColor.copy(alpha = 0.65f),
-            modifier = Modifier.padding(top = FrostedSpacing.xs),
-        )
-        Spacer(modifier = Modifier.height(FrostedSpacing.xl))
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f)
-                .physicsBounceOverscroll()
-                .verticalScroll(rememberScrollState())
-                .edgeFadeMask(),
+                .statusBarsPadding()
+                .padding(top = FrostedSpacing.md, start = FrostedSpacing.pageGutter, end = FrostedSpacing.pageGutter),
         ) {
             Text(
-                text = "No timed lyrics are included for this demo track.",
-                style = MaterialTheme.typography.headlineMedium,
-                color = textColor,
+                text = "Playing Now",
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.5.sp,
+                ),
+                color = textColor.copy(alpha = 0.5f),
+                modifier = Modifier.padding(top = FrostedSpacing.xs, bottom = FrostedSpacing.sm),
             )
-            Spacer(modifier = Modifier.height(FrostedSpacing.md))
-            Text(
-                text = "This panel is a layout placeholder for the full lyrics experience.",
-                style = MaterialTheme.typography.bodyLarge,
-                color = textColor.copy(alpha = 0.7f),
-            )
-            Spacer(modifier = Modifier.height(FrostedSpacing.xl))
-            Text(
-                text = "Use Back to return to the player.",
-                style = MaterialTheme.typography.labelLarge,
-                color = textColor.copy(alpha = if (reducedMotion) 0.7f else 0.55f),
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(FrostedRadius.small))
+                    .background(textColor.copy(alpha = 0.08f))
+                    .padding(FrostedSpacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Image(
+                    painter = painterResource(artwork),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(52.dp)
+                        .clip(RoundedCornerShape(12.dp)),
+                )
+                Spacer(modifier = Modifier.width(14.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                        color = textColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = "$artist · Demo lyrics",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = textColor.copy(alpha = 0.6f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
         }
     }
 }
@@ -1171,14 +1279,6 @@ private fun NowPlayingQueueRow(
 private fun Modifier.artworkFadeMask(): Modifier = fadeMask(
     topStop = 0.15f,
     bottomStart = 0.4f,
-)
-
-private fun Modifier.edgeFadeMask(
-    topStop: Float = 0.16f,
-    bottomStart: Float = 0.84f,
-): Modifier = fadeMask(
-    topStop = topStop,
-    bottomStart = bottomStart,
 )
 
 private fun Modifier.fadeMask(

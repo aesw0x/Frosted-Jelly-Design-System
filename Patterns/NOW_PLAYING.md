@@ -12,7 +12,7 @@ Swipe down or press Back to collapse. In Lyrics or Queue, Back first returns to 
 
 ## Demo boundary
 
-`NowPlayingScreen.kt` implements the visual layout and demo interactions: sampled artwork palette, blurred atmosphere, sharp masked cover, title/artist, wavy seekbar, favorite, track options, lyrics placeholder, playback controls and queue selection. It does not include a real audio service, timed lyrics, Canvas video artwork or persisted queue settings. The lyrics panel labels itself as a placeholder, and the queue panel identifies itself as a demo queue.
+`NowPlayingScreen.kt` implements the visual layout and demo interactions: sampled artwork palette, blurred atmosphere, sharp masked cover, title/artist, wavy seekbar, favorite, track options, word-synced demo lyrics, playback controls and queue selection. It does not include a real audio service, a real lyric catalog, Canvas video artwork or persisted queue settings. The lyrics use original demo lines with explicit word timings, and the queue panel identifies itself as a demo queue.
 
 ## Artwork atmosphere
 
@@ -39,7 +39,20 @@ Do not merge these into one generic gradient. Each has a different purpose and i
 
 Normal content and Lyrics/Queue content share the same full-screen container. Entering a mode brings the overlay up from 45% of its height with a spring and 280ms fade; normal content fades out over 180ms. Returning slides the overlay down by 35% of its height, then fades out over 220ms while normal controls return. Lyrics ↔ Queue uses a 200ms crossfade. The size transform does not clip the transition.
 
-The full Arc lyrics presentation has an edge-faded viewport, active-line emphasis and timed word drawing; Home's hero has a simpler lyric preview. The Frosted Jelly demo implements only the edge-faded placeholder panel and clearly states that timed lyrics are not included. Source for the full recipe: `ArcNowPlayingScreen.kt`, `ArcLyricEngine.kt`.
+The full Arc lyrics presentation has an edge-faded viewport, active-line emphasis and timed word drawing; Home's hero has a simpler lyric preview. The Frosted Jelly demo ports the active `ArcSweptLyricLine` path with original demo lyrics: a dim base layer, API 31+ bloom glow, fractional character sweep, 2dp word lift, held-letter growth, 350–500ms scroll lead, line falloff and edge fades. Source for the full recipe: `ArcNowPlayingScreen.kt`, `ArcLyricEngine.kt`.
+
+## Lyrics controls auto-collapse
+
+Lyrics and Queue use Arc's controls-card collapse. After **5000ms** idle, the card morphs over **552ms** with `CubicBezierEasing(0.25, 1, 0.5, 1)`:
+
+- Expanded progress is `1`; collapsed progress is `0`.
+- The favorite/options/seekbar section keeps its measured height, scales that height by progress and stays bottom-anchored.
+- The upper section fades only during the final 40% of the morph.
+- Corners interpolate **32dp → 100dp**, outer bottom padding **32dp → 16dp**, inner top padding **32dp → 12dp** and inner bottom padding **26dp → 12dp**.
+- The card dips to **96.5%** scale mid-transition and returns to 100% at both endpoints.
+- Main playback controls remain visible. Tapping the collapsed card or scrolling the lyric list reveals it again; scrolling the other direction hides it after 20dp of accumulated travel.
+
+Reduced motion snaps the state change, removes the scale dip, word lift, held-letter growth, glow and animated auto-scroll, while preserving the active lyric and readable controls.
 
 ## Frosted Wave Seekbar
 

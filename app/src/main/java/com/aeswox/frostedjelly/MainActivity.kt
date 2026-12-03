@@ -148,6 +148,18 @@ private fun FrostedJellyApp(window: Window, preferences: SharedPreferences) {
         }
     }
 
+    val playLibraryDemo: () -> Unit = {
+        isPlaying = true
+        miniPlayerVisible = true
+    }
+
+    val shuffleLibraryDemo: () -> Unit = {
+        currentTrackIndex = DemoTracks.indices.random()
+        positionMs = 0L
+        isPlaying = true
+        miniPlayerVisible = true
+    }
+
     LaunchedEffect(darkTheme) {
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = !darkTheme
@@ -301,9 +313,12 @@ private fun FrostedJellyApp(window: Window, preferences: SharedPreferences) {
                             1 -> LibraryScreen(
                                 onDetailsVisibilityChanged = { libraryDetailsVisible = it },
                                 onImmersiveColorChanged = { immersiveMiniPlayerColor = it },
+                                onPlay = playLibraryDemo,
+                                onShuffle = shuffleLibraryDemo,
                                 extraBottomClearance = miniPlayerContentClearance,
                             )
-                            else -> IconsScreen(extraBottomClearance = miniPlayerContentClearance)
+                            2 -> IconsScreen(extraBottomClearance = miniPlayerContentClearance)
+                            else -> MotionScreen(extraBottomClearance = miniPlayerContentClearance)
                         }
                     }
                 }

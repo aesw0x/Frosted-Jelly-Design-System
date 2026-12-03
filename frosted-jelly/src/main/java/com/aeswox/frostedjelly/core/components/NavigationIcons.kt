@@ -14,10 +14,44 @@ object FrostedNavigationIcons {
     val Search: ImageVector by lazy { search() }
     val Library: ImageVector by lazy { library() }
     val Icons: ImageVector by lazy { icons(filled = false) }
+    val Motion: ImageVector by lazy { motion() }
     val HomeFilled: ImageVector by lazy { homeFilled() }
     val SearchFilled: ImageVector by lazy { searchFilled() }
     val LibraryFilled: ImageVector by lazy { libraryFilled() }
     val IconsFilled: ImageVector by lazy { icons(filled = true) }
+
+    private fun motion(): ImageVector = ImageVector.Builder(
+        name = "Motion",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f,
+    ).apply {
+        path(
+            stroke = SolidColor(Black),
+            strokeLineWidth = 2f,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+            fill = null,
+        ) {
+            moveTo(4f, 18f)
+            lineTo(8f, 13f)
+            lineTo(11f, 16f)
+            lineTo(17f, 8f)
+            lineTo(20f, 11f)
+        }
+        path(
+            stroke = SolidColor(Black),
+            strokeLineWidth = 2f,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+            fill = null,
+        ) {
+            moveTo(15f, 8f)
+            lineTo(17f, 8f)
+            lineTo(17f, 10f)
+        }
+    }.build()
 
     private fun home(): ImageVector = ImageVector.Builder(
         name = "Home",

@@ -54,6 +54,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.palette.graphics.Palette
+import com.aeswox.frostedjelly.core.components.FrostedMorphingMenuItem
+import com.aeswox.frostedjelly.core.components.FrostedMorphingOverflowMenu
 import com.aeswox.frostedjelly.core.icons.HugeIcons
 import com.aeswox.frostedjelly.core.motion.jelly
 import com.aeswox.frostedjelly.core.motion.jellyClick
@@ -176,7 +178,14 @@ private fun hslToColor(h: Float, s: Float, l: Float): Color {
 }
 
 @Composable
-internal fun LibraryDetailHeader(onClose: () -> Unit) {
+internal fun LibraryDetailHeader(
+    onClose: () -> Unit,
+    accentColor: Color,
+    isFavorite: Boolean,
+    onToggleFavorite: () -> Unit,
+    onPlay: () -> Unit,
+    onShuffle: () -> Unit,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -190,10 +199,27 @@ internal fun LibraryDetailHeader(onClose: () -> Unit) {
             contentDescription = "Back",
             onClick = onClose,
         )
-        ImmersiveHeaderButton(
-            icon = HugeIcons.MoreHoriz,
-            contentDescription = "More options",
-            onClick = {},
+        FrostedMorphingOverflowMenu(
+            items = listOf(
+                FrostedMorphingMenuItem(
+                    label = "Play",
+                    icon = HugeIcons.Play,
+                    onClick = onPlay,
+                ),
+                FrostedMorphingMenuItem(
+                    label = "Shuffle",
+                    icon = HugeIcons.Shuffle,
+                    onClick = onShuffle,
+                ),
+                FrostedMorphingMenuItem(
+                    label = if (isFavorite) "Saved" else "Save",
+                    icon = if (isFavorite) HugeIcons.HeartFilled else HugeIcons.Heart,
+                    onClick = onToggleFavorite,
+                ),
+            ),
+            tint = Color.White,
+            immersive = true,
+            immersiveAccent = accentColor,
         )
     }
 }

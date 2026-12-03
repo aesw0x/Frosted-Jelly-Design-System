@@ -61,14 +61,15 @@ fun FrostedBottomNavigation(
 ) {
     val rowInteractionSource = remember { MutableInteractionSource() }
     val tabInteractionSources = remember {
-        List(3) { MutableInteractionSource() }
+        List(4) { MutableInteractionSource() }
     }
     val homePressed by tabInteractionSources[0].collectIsPressedAsState()
     val libraryPressed by tabInteractionSources[1].collectIsPressedAsState()
     val iconsPressed by tabInteractionSources[2].collectIsPressedAsState()
+    val motionPressed by tabInteractionSources[3].collectIsPressedAsState()
     val rowPressed by rowInteractionSource.collectIsPressedAsState()
     val rowScale by animateFloatAsState(
-        targetValue = if (rowPressed || homePressed || libraryPressed || iconsPressed) {
+        targetValue = if (rowPressed || homePressed || libraryPressed || iconsPressed || motionPressed) {
             0.96f
         } else {
             1f
@@ -180,6 +181,15 @@ fun FrostedBottomNavigation(
                 modifier = Modifier.weight(1f),
                 onClick = { onTabSelected(2) },
             )
+            NavigationItem(
+                selected = currentTab == 3,
+                icon = FrostedNavigationIcons.Motion,
+                selectedIcon = FrostedNavigationIcons.Motion,
+                contentDescription = "Motion",
+                interactionSource = tabInteractionSources[3],
+                modifier = Modifier.weight(1f),
+                onClick = { onTabSelected(3) },
+            )
         }
     }
 }
@@ -248,7 +258,7 @@ private fun NavigationItem(
     }
 }
 
-private const val NavigationTabCount = 3
+private const val NavigationTabCount = 4
 private val NavigationBarHeight = 70.dp
 private val NavigationBarPadding = 20.dp
 private val NavigationPillWidth = 64.dp
